@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reservations — FareStir Test Kitchen</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f0fdfa; color: #0f172a; }
+    header { background: #0f766e; color: #fff; padding: 1.25rem; text-align: center; }
+    .container { max-width: 520px; margin: 1.5rem auto; padding: 0 1rem; }
+    .card { background: #fff; border-radius: 14px; padding: 1.5rem; box-shadow: 0 4px 16px rgba(15,118,110,0.1); }
+    label { display: block; font-weight: 600; font-size: 0.85rem; margin: 0.85rem 0 0.3rem; }
+    select, input { width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.95rem; box-sizing: border-box; }
+    button { width: 100%; margin-top: 1.1rem; padding: 0.8rem; background: #0f766e; color: #fff; border: none; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 style="margin:0;font-size:1.5rem;">Reserve a Table</h1>
+    <p style="margin:0.25rem 0 0;color:#ccfbf1;font-size:0.9rem;">FareStir Test Kitchen • Demo Reservation Page (`reservation_url`)</p>
+  </header>
+  <div class="container">
+    <div class="card">
+      <label for="party">Party Size</label>
+      <select id="party"><option>2 Guests</option><option>4 Guests</option><option>6 Guests</option></select>
+      <label for="time">Preferred Time Tonight</label>
+      <select id="time"><option>6:00 PM — Patio</option><option>6:30 PM — Dining Room</option><option>7:15 PM — Tiki Bar</option></select>
+      <label for="guest">Guest Name</label>
+      <input type="text" id="guest" placeholder="Tony Rinaldi" />
+      <button onclick="document.getElementById('confirm').style.display='block'">Confirm Demo Reservation</button>
+      <p id="confirm" style="display:none;margin-top:1rem;padding:0.75rem;background:#ccfbf1;color:#115e59;border-radius:8px;font-weight:600;text-align:center;">
+        ✓ Demo Table Confirmed! No real booking was placed.
+      </p>
+    </div>
+    <p style="text-align:center;"><a href="index.html" style="color:#0f766e;font-weight:600;text-decoration:none;">← Back to Restaurant Home</a></p>
+  </div>
+</body>
+</html>

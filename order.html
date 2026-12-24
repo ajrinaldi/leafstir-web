@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Ordering Test — FareStir</title>
+  <style>
+    :root { --navy:#182B49; --teal:#0f766e; --gold:#f59e0b; --bg:#f8fafc; --border:#e2e8f0; --muted:#64748b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:#0f172a; }
+    header { background:var(--navy); color:#fff; padding:1.25rem 1.5rem; }
+    header h1 { margin:0; font-size:1.35rem; }
+    header p { margin:0.3rem 0 0; opacity:0.8; font-size:0.9rem; }
+    main { max-width:720px; margin:1.5rem auto; padding:0 1rem 3rem; display:grid; gap:1rem; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:1.25rem; }
+    .badge { display:inline-block; background:rgba(245,158,11,0.16); color:#92400e; font-weight:600; font-size:0.78rem; padding:0.2rem 0.6rem; border-radius:999px; margin-bottom:0.5rem; }
+    .item { display:flex; justify-content:space-between; align-items:center; padding:0.85rem 0; border-bottom:1px solid var(--border); gap:1rem; }
+    .item:last-child { border-bottom:none; }
+    .item h3 { margin:0; font-size:1rem; color:var(--navy); }
+    .item p { margin:0.2rem 0 0; font-size:0.86rem; color:var(--muted); }
+    button { background:var(--teal); color:#fff; border:none; border-radius:8px; padding:0.5rem 0.9rem; font-weight:600; cursor:pointer; }
+    button:hover { opacity:0.92; }
+    .total { display:flex; justify-content:space-between; font-weight:700; font-size:1.05rem; color:var(--navy); margin-top:0.75rem; }
+    .note { font-size:0.82rem; color:var(--muted); margin-top:0.5rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Online Ordering (Test Page)</h1>
+    <p>FareStir link verification for <code>order_url</code></p>
+  </header>
+  <main>
+    <div class="card">
+      <span class="badge">Pickup &bull; Est. 20–25 min</span>
+      <div class="item">
+        <div>
+          <h3>Coastal Shrimp &amp; Grits</h3>
+          <p>Local shrimp, cheddar stone-ground grits, garlic butter</p>
+        </div>
+        <button type="button" onclick="addItem(18.50, 'Coastal Shrimp & Grits')">+ $18.50</button>
+      </div>
+      <div class="item">
+        <div>
+          <h3>Blackened Mahi Tacos (3)</h3>
+          <p>Lime slaw, chipotle crema, flour tortillas</p>
+        </div>
+        <button type="button" onclick="addItem(16.00, 'Blackened Mahi Tacos')">+ $16.00</button>
+      </div>
+      <div class="item">
+        <div>
+          <h3>Fresh-Squeezed Lemonade</h3>
+          <p>House-made, served over crushed ice</p>
+        </div>
+        <button type="button" onclick="addItem(4.50, 'Fresh-Squeezed Lemonade')">+ $4.50</button>
+      </div>
+      <div class="total">
+        <span>Test Cart (<span id="count">0</span> items)</span>
+        <span id="subtotal">$0.00</span>
+      </div>
+      <p class="note" id="last-added">Click any item to test interactive state. No real payment is processed.</p>
+    </div>
+  </main>
+  <script>
+    let count = 0, total = 0;
+    function addItem(price, name) {
+      count += 1;
+      total += price;
+      document.getElementById('count').textContent = count;
+      document.getElementById('subtotal').textContent = '$' + total.toFixed(2);
+      document.getElementById('last-added').textContent = 'Added: ' + name + ' (test only — no payment processed).';
+    }
+  </script>
+</body>
+</html>

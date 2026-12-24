@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FareStir — Local Restaurant Specials & Merchant Portal</title>
+  <style>
+    :root {
+      --primary: #182b49;
+      --accent: #d8572a;
+      --accent-dark: #b8441c;
+      --gold: #e69d35;
+      --primary-dark: #0f1d33;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: linear-gradient(rgba(248, 250, 252, 0.55), rgba(248, 250, 252, 0.55)), url('BeachBarBackground.jpg') center / cover fixed no-repeat; color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
+    .wrapper { flex: 1; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; max-width: 520px; width: 100%; padding: 2.25rem 2rem; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+    .eyebrow { color: var(--primary); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.5rem; }
+    h1 { margin: 0 0 0.75rem; font-size: 1.75rem; }
+    p { color: var(--muted); line-height: 1.6; margin: 0 0 1.5rem; font-size: 0.98rem; }
+    .verified-banner { background: #dcfce7; color: #166534; padding: 0.85rem 1rem; border-radius: 8px; font-weight: 600; font-size: 0.92rem; margin-bottom: 1.25rem; display: none; }
+    .btn { display: inline-block; background: var(--primary); color: #fff; text-decoration: none; padding: 0.85rem 1.5rem; border-radius: 8px; font-weight: 600; font-size: 1rem; width: 100%; transition: background 0.15s; }
+    .btn:hover { background: var(--primary-dark); }
+    .sub-note { font-size: 0.85rem; color: var(--muted); margin-top: 1.25rem; margin-bottom: 0; }
+    footer { text-align: center; padding: 1.5rem 1rem; font-size: 0.85rem; color: var(--muted); }
+    footer a { color: #e69d35 !important; text-decoration: none; margin: 0 0.5rem; }
+    footer a:hover { text-decoration: underline; }
+
+    body {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+      min-height: 100dvh !important;
+    }
+    .wrapper {
+      flex: 0 0 auto !important;
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: center !important;
+      min-height: auto !important;
+      padding: 1.5rem 1rem 0.75rem !important;
+    }
+    .card {
+      padding: 1.65rem 1.5rem !important;
+      margin: 0 !important;
+    }
+    footer {
+      flex: 0 0 auto !important;
+      margin-top: 0.5rem !important;
+      padding: 0.75rem 1rem 1.25rem !important;
+    }
+
+    .card {
+      background: #182b49 !important;
+      color: #ffffff !important;
+      border: 2px solid #e69d35 !important;
+      border-radius: 14px !important;
+      padding: 1.75rem 1.5rem !important;
+      margin: 0 !important;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12) !important;
+    }
+    .card .eyebrow {
+      color: #e69d35 !important;
+    }
+    .card h1 {
+      color: #ffffff !important;
+    }
+    .card p {
+      color: #e2e8f0 !important;
+    }
+    .card p strong {
+      color: #ffffff !important;
+    }
+    .card .btn {
+      background: #e69d35 !important;
+      color: #0f172a !important;
+      font-weight: 700 !important;
+      border: none !important;
+    }
+    .card .btn:hover {
+      background: #d48c24 !important;
+    }
+    .card .sub-note {
+      color: #cbd5e1 !important;
+    }
+    .card div[style*="border-top"] {
+      border-top-color: rgba(255, 255, 255, 0.18) !important;
+      color: #cbd5e1 !important;
+    }
+  </style>
+  <link rel="icon" type="image/png" href="favicon.png?v=5" />
+</head>
+<body>
+
+  <header style="background:#182b49;padding:0.75rem 1.25rem;border-bottom:2px solid #e69d35;">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:0.7rem;text-decoration:none;color:inherit;line-height:1;">
+      <img src="farestir-icon.png?v=1" alt="FareStir" style="height:54px;width:54px;border-radius:10px;object-fit:cover;display:block;" />
+      <span style="font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;line-height:1;display:inline-flex;align-items:center;transform:translateY(5px);">
+        <span style="color:#e69d35;">Fare</span><span style="color:#d8572a;">Stir</span><sup style="font-size:0.55em;color:#ffffff;margin-left:1px;font-weight:700;">™</sup>
+      </span>
+    </a>
+  </header>
+
+
+  <div class="wrapper">
+    <div class="card">
+      <div id="verified-banner" class="verified-banner">
+        ✓ Email Verified! Your account is confirmed.
+      </div>
+      <h1 id="page-heading">Daily Specials, Made Local</h1>
+      <p id="page-desc">
+        Diners discover live daily deals on the <strong>FareStir</strong> iOS app. Restaurant owners and managers can sign in to our Merchant Portal to claim their listing, publish daily specials, and update their Menu, Specials, Reservation, and Website links.
+      </p>
+      <a id="open-portal-btn" href="portal.html" class="btn">Open Restaurant Merchant Portal</a>
+      <p class="sub-note">
+        Need assistance? Contact <a href="mailto:information@farestir.com" style="color: #e69d35; font-weight: 600;">information@farestir.com</a>
+      </p>
+    </div>
+  </div>
+
+  
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const hash = window.location.hash || '';
+    if (hash.includes('access_token=') || hash.includes('type=signup') || params.has('code') || params.get('type') === 'signup') {
+      document.getElementById('verified-banner').style.display = 'block';
+      document.getElementById('page-heading').textContent = 'Email Verified!';
+      document.getElementById('page-desc').innerHTML =
+        'Your restaurant owner account is confirmed. Continue to the <strong>FareStir Merchant Portal</strong> to claim your restaurant and publish daily specials.';
+      const portalBtn = document.getElementById('open-portal-btn');
+      if (portalBtn && (hash || window.location.search)) {
+        portalBtn.href = 'portal.html' + window.location.search + hash;
+      }
+    }
+  </script>
+
+
+  <footer style="text-align:center;padding:0.85rem 1rem 1rem;font-size:0.85rem;color:#64748b;margin-top:0;">
+    <div>
+      <a href="terms.html" style="color:#e69d35;text-decoration:none;margin:0 0.5rem;">Terms of Use</a> ·
+      <a href="privacy.html" style="color:#e69d35;text-decoration:none;margin:0 0.5rem;">Privacy Policy</a> ·
+      <a href="support.html" style="color:#e69d35;text-decoration:none;margin:0 0.5rem;">Support</a>
+    </div>
+    <div style="margin-top:0.4rem;">© 2026 Cape Fear Software Development, LLC</div>
+  </footer>
+</body>
+</html>

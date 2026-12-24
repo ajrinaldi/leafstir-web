@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gift Cards Test — FareStir</title>
+  <style>
+    :root { --navy:#182B49; --teal:#0f766e; --gold:#f59e0b; --bg:#f8fafc; --border:#e2e8f0; --muted:#64748b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:#0f172a; }
+    header { background:var(--navy); color:#fff; padding:1.25rem 1.5rem; }
+    header h1 { margin:0; font-size:1.35rem; }
+    header p { margin:0.3rem 0 0; opacity:0.8; font-size:0.9rem; }
+    main { max-width:560px; margin:1.5rem auto; padding:0 1rem 3rem; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:1.25rem; }
+    .badge { display:inline-block; background:rgba(245,158,11,0.16); color:#92400e; font-weight:600; font-size:0.78rem; padding:0.2rem 0.6rem; border-radius:999px; margin-bottom:0.75rem; }
+    .amounts { display:flex; flex-wrap:wrap; gap:0.5rem; margin:0.75rem 0 1rem; }
+    .amt { background:#fff; color:var(--navy); border:1px solid #cbd5e1; border-radius:999px; padding:0.45rem 1rem; font-weight:600; cursor:pointer; }
+    .amt.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+    label { display:block; font-weight:600; font-size:0.88rem; margin:0.75rem 0 0.3rem; }
+    input { width:100%; padding:0.55rem 0.7rem; border:1px solid #cbd5e1; border-radius:8px; font-size:0.95rem; }
+    .submit { width:100%; margin-top:1rem; background:var(--teal); color:#fff; border:none; border-radius:8px; padding:0.7rem; font-size:0.98rem; font-weight:600; cursor:pointer; }
+    .status { margin-top:0.85rem; padding:0.65rem 0.85rem; border-radius:8px; background:#ecfdf5; color:#065f46; font-size:0.88rem; display:none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Digital Gift Cards (Test Page)</h1>
+    <p>FareStir link verification for <code>gift_card_url</code></p>
+  </header>
+  <main>
+    <div class="card">
+      <span class="badge">Instant Delivery &bull; Test Only</span>
+      <div class="amounts" id="amounts">
+        <button type="button" class="amt active" onclick="selectAmt(25, this)">$25</button>
+        <button type="button" class="amt" onclick="selectAmt(50, this)">$50</button>
+        <button type="button" class="amt" onclick="selectAmt(75, this)">$75</button>
+        <button type="button" class="amt" onclick="selectAmt(100, this)">$100</button>
+      </div>
+      <label for="recipient">Recipient Name</label>
+      <input id="recipient" type="text" placeholder="Jane Doe" />
+      <label for="email">Recipient Email</label>
+      <input id="email" type="email" placeholder="jane@example.com" />
+      <button type="button" class="submit" onclick="sendTestCard()">Send Test Gift Card (<span id="selected-amt">$25</span>)</button>
+      <div class="status" id="status"></div>
+    </div>
+  </main>
+  <script>
+    let amount = 25;
+    function selectAmt(val, btn) {
+      amount = val;
+      document.querySelectorAll('.amt').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('selected-amt').textContent = '$' + val;
+    }
+    function sendTestCard() {
+      const name = document.getElementById('recipient').value.trim() || 'Guest';
+      const box = document.getElementById('status');
+      box.textContent = 'Simulated $' + amount + ' gift card for ' + name + ' (no email sent or payment processed).';
+      box.style.display = 'block';
+    }
+  </script>
+</body>
+</html>

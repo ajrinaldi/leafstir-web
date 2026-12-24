@@ -1,0 +1,4097 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FareStir Merchant Portal</title>
+  <link rel="icon" type="image/png" href="farestir-icon.png?v=1" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <style>
+    :root {
+      --primary: #182b49;
+      --accent: #d8572a;
+      --accent-dark: #b8441c;
+      --gold: #e69d35;
+      --primary-dark: #101e33;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(rgba(248, 250, 252, 0.55), rgba(248, 250, 252, 0.55)), url('BeachBarBackground.jpg') center / cover fixed no-repeat;
+      color: var(--text);
+    }
+
+    header {
+      background: #182b49;
+      color: #fff;
+      border-bottom: 3px solid #e69d35;
+      padding: 0.65rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      padding: 0 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem 1.35rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    h2,
+    h3 {
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+
+    button {
+      background: #d8572a;
+      color: #fff;
+      border: none;
+      padding: 0.65rem 1.1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    button:hover {
+      background: #b8441c;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: var(--accent, #d8572a);
+      color: #ffffff;
+    }
+    button.secondary:hover {
+      background: var(--accent-dark, #b8441c);
+      color: #ffffff;
+    }
+
+    button.danger {
+      background: var(--danger);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 640px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .status {
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .status.error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .status.success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status.warning {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #fcd34d;
+    }
+
+    .special-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge.live {
+      background: var(--primary, #182b49);
+      color: #ffffff;
+    }
+
+    .badge.pending {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .badge.draft {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* Single-select scrollable list showing top 3 rows */
+    .restaurant-list-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 142px;
+      overflow-y: auto;
+      margin-bottom: 0.75rem;
+      background: #fff;
+    }
+
+    .restaurant-option {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.48rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .restaurant-option:last-child {
+      border-bottom: none;
+    }
+
+    .restaurant-option:hover {
+      background: #f1f5f9;
+    }
+
+    .restaurant-option.selected {
+      background: #f0fdfa;
+      border-left: 4px solid var(--primary);
+    }
+
+    .restaurant-option input[type="radio"] {
+      width: auto;
+      margin: 0;
+      accent-color: var(--primary);
+      transform: scale(1.15);
+    }
+
+    .list-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 0.35rem 1rem 0.75rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: #e69d35 !important;
+      text-decoration: none;
+      margin: 0 0.5rem;
+    }
+    @media (max-width: 600px) {
+      #hours-editor {
+        gap: 0.45rem !important;
+      }
+      .hours-day-row {
+        grid-template-columns: 34px minmax(0, 1fr) 18px minmax(0, 1fr) auto !important;
+        gap: 0.45rem !important;
+        align-items: center !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: none !important;
+      }
+      .hours-day-row > .hours-day-label {
+        font-size: 0 !important;
+        line-height: 1;
+      }
+      .hours-day-row > .hours-day-label::before {
+        content: attr(data-short);
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text, #0f172a);
+      }
+      .hours-day-row > .hours-sep {
+        font-size: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        justify-self: center !important;
+        width: 100% !important;
+        line-height: 1 !important;
+        color: var(--muted);
+      }
+      .hours-day-row > .hours-sep::before {
+        content: "–";
+        font-size: 0.85rem;
+        line-height: 1;
+      }
+      .hours-day-row > input[type="time"] {
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 0.3rem 0.2rem !important;
+        font-size: 0.74rem !important;
+        text-align: center;
+      }
+      .hours-day-row > label.hours-closed-label {
+        font-size: 0.74rem !important;
+        gap: 0.25rem !important;
+        margin-left: 0.4rem !important;
+      }
+    }
+
+    /* Added: collapsible left sidebar rail */
+    .portal-shell { display: flex; min-height: calc(100vh - 76px); }
+    .portal-sidebar {
+      width: 228px; flex: 0 0 228px; background: #182b49;
+      border-right: 1px solid rgba(230, 157, 53, 0.25);
+      padding: 1rem 0.75rem; display: flex; flex-direction: column; gap: 0.35rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; align-self: flex-start;
+      transition: width 0.18s ease, flex-basis 0.18s ease;
+    }
+    .portal-sidebar.collapsed { width: 64px; flex-basis: 64px; }
+    .portal-sidebar-toggle {
+      align-self: flex-end; background: transparent; border: 1px solid rgba(15, 23, 42, 0.15);
+      border-radius: 8px; padding: 0.4rem 0.65rem; cursor: pointer; font-size: 1.15rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .portal-nav-btn {
+      display: flex; align-items: center; gap: 0.65rem; width: 100%;
+      text-align: left; background: transparent; border: 0; border-radius: 10px;
+      padding: 0.6rem 0.75rem; cursor: pointer; color: #e2e8f0; font-weight: 600; font-size: 0.92rem;
+    }
+    .portal-nav-btn:hover { background: rgba(230, 157, 53, 0.16); color: #ffffff; }
+    .portal-nav-btn.is-active { background: rgba(230, 157, 53, 0.18); color: #e69d35; }
+    .portal-sidebar.collapsed .portal-nav-label { display: none; }
+    .portal-main { flex: 1; min-width: 0; padding: 1.25rem 1.5rem; }
+    @media (max-width: 820px) {
+      .portal-shell { flex-direction: column; }
+      .portal-sidebar, .portal-sidebar.collapsed { width: 100%; flex-basis: auto; border-right: 0; border-bottom: 1px solid rgba(15, 23, 42, 0.12); flex-direction: row; overflow-x: auto; }
+      .portal-sidebar-toggle { display: none; }
+      .portal-nav-btn { width: auto; white-space: nowrap; }
+    }
+
+    [id$='-section'], #restaurant-workspace, #profile-section, #hours-editor, #rest-dietary-options-chips, #rest-service-seating-chips, #rest-drinks-parking-chips, #rest-amenities, #add-special-section, #add-coupon-section { scroll-margin-top: 24px; }
+
+    /* Soften just the cards while leaving the page background untouched */
+    .card {
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 2px 8px rgba(24, 43, 73, 0.1);
+    }
+
+    /* App shell: frozen header + frozen sidebar + independently scrolling main pane */
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+    header, .topbar, .site-header, nav.navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      flex-shrink: 0;
+    }
+    .portal-shell, .portal-layout {
+      display: flex;
+      height: calc(100vh - var(--portal-header-h, 64px));
+      min-height: 0;
+      overflow: hidden;
+    }
+    #portal-sidebar.portal-sidebar {
+      position: sticky;
+      top: 0;
+      height: 100%;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    #portal-scroll-pane {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 3rem;
+    }
+
+
+    /* Fit all sidebar items comfortably within the frozen sidebar height */
+    #portal-sidebar.portal-sidebar {
+      padding: 0.65rem 0.6rem !important;
+      gap: 0.2rem !important;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+    #portal-sidebar .portal-sidebar-toggle {
+      padding: 0.3rem 0.55rem !important;
+      margin-bottom: 0.25rem !important;
+      font-size: 1rem !important;
+      flex-shrink: 0;
+    }
+    #portal-sidebar .portal-nav-btn {
+      padding: 0.42rem 0.65rem !important;
+      font-size: 0.84rem !important;
+      line-height: 1.2 !important;
+      gap: 0.5rem !important;
+      min-height: 0 !important;
+      flex: 0 1 auto;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-height: 760px) {
+      #portal-sidebar .portal-nav-btn {
+        padding: 0.3rem 0.6rem !important;
+        font-size: 0.8rem !important;
+      }
+    }
+
+
+    /* Sticky bottom Save Changes bar for profile edits */
+    #portal-sticky-save-bar {
+      position: sticky;
+      bottom: 0.85rem;
+      z-index: 35;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 1rem auto 0;
+      padding: 0.7rem 1rem;
+      background: #182b49;
+      color: #ffffff;
+      border: 1px solid rgba(230, 157, 53, 0.55);
+      border-radius: 12px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
+    }
+    #portal-sticky-save-bar.is-visible {
+      display: flex;
+    }
+    #portal-sticky-save-bar .sticky-save-status {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+    #portal-sticky-save-bar .sticky-save-status::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 0.5rem;
+      border-radius: 999px;
+      background: #e69d35;
+      vertical-align: middle;
+    }
+    #portal-sticky-save-bar .sticky-save-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    #portal-sticky-save-bar .sticky-save-btn {
+      background: #ea580c;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.48rem 0.95rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #portal-sticky-save-bar .sticky-save-btn:hover {
+      background: #c2410c;
+    }
+    #portal-sticky-save-bar .sticky-dismiss-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid rgba(203, 213, 225, 0.35);
+      border-radius: 8px;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    #portal-scroll-pane [id], #diner-clicks-card, #restaurant-workspace, #hours-section, #hours-editor, #rest-dietary-options-chips, #rest-service-seating-chips, #rest-drinks-parking-chips, #rest-amenities, #add-special-section, #add-coupon-section, #published-specials-section, #account-settings-section { scroll-margin-top: 16px; }
+footer {
+      flex: 0 0 auto !important;
+      width: max-content !important;
+      max-width: none !important;
+      padding: 0.75rem 1.25rem !important;
+      text-align: right !important;
+    }
+
+
+    /* Mobile layout: unfreeze app-shell and stack header -> horizontal nav -> content */
+    @media (max-width: 768px) {
+      html, body {
+        height: auto !important;
+        overflow-x: clip !important;
+        overflow-y: visible !important;
+      }
+      header, .topbar, .site-header, nav.navbar {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 50 !important;
+        padding: 0.5rem 0.75rem !important;
+        flex-wrap: wrap !important;
+        gap: 0.4rem !important;
+      }
+      header *, .topbar * {
+        max-width: 100%;
+      }
+      .portal-shell, .portal-layout {
+        display: flex !important;
+        flex-direction: column !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+/* Pin the horizontal mobile nav bar directly under the frozen header */
+      #portal-sidebar.portal-sidebar {
+        position: fixed !important;
+        top: var(--portal-mobile-header-h, 108px) !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 45 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: 52px !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding: 0.45rem 0.5rem !important;
+        gap: 0.35rem !important;
+        background: #182b49 !important;
+        border-right: none !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18) !important;
+      }
+
+      /* Ensure mobile jump-to-section lands below frozen header + horizontal nav bar */
+      #portal-scroll-pane [id],
+      #diner-clicks-card,
+      #restaurant-workspace,
+      #hours-section,
+      #hours-editor,
+      #rest-dietary-options-chips,
+      #rest-service-seating-chips,
+      #rest-drinks-parking-chips,
+      #rest-amenities,
+      #add-special-section,
+      #add-coupon-section,
+      #published-specials-section,
+      #account-settings-section {
+        scroll-margin-top: calc(var(--portal-mobile-header-h, 108px) + var(--portal-mobile-nav-h, 52px) + 14px) !important;
+      }
+      #portal-scroll-pane {
+        padding-top: calc(var(--portal-mobile-nav-h, 52px) + 0.75rem) !important;
+      }
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding: 0.45rem 0.5rem !important;
+        gap: 0.35rem !important;
+        border-right: none !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+      }
+      #portal-sidebar .portal-sidebar-toggle {
+        display: none !important;
+      }
+      #portal-sidebar .portal-nav-btn {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        white-space: nowrap !important;
+        padding: 0.38rem 0.6rem !important;
+        font-size: 0.8rem !important;
+      }
+      #portal-sidebar .portal-nav-label {
+        display: inline !important;
+      }
+      #portal-scroll-pane {
+        height: auto !important;
+        overflow-y: visible !important;
+        padding: 0.75rem !important;
+      }
+      footer {
+        width: 100% !important;
+        max-width: 100% !important;
+        text-align: center !important;
+        white-space: normal !important;
+        padding: 1rem 0.75rem !important;
+      }
+      footer a, footer span, footer div, footer p {
+        white-space: normal !important;
+      }
+    }
+
+    /* Final desktop layout: full-width scroll pane + single-line bottom-right footer */
+    @media (min-width: 769px) {
+      .portal-shell, .portal-layout {
+        display: flex !important;
+        flex-direction: row !important;
+        width: 100% !important;
+      }
+      #portal-scroll-pane {
+        flex: 1 1 0% !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: 100% !important;
+        overflow-y: auto !important;
+        padding: 1.25rem 1.5rem 5rem !important;
+        box-sizing: border-box !important;
+      }
+      footer {
+        position: fixed !important;
+        bottom: 0.75rem !important;
+        right: 1.25rem !important;
+        z-index: 30 !important;
+        width: auto !important;
+        max-width: none !important;
+        background: rgba(255, 255, 255, 0.9) !important;
+        backdrop-filter: blur(6px) !important;
+        border-radius: 10px !important;
+        padding: 0.45rem 0.9rem !important;
+        text-align: right !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.1) !important;
+      }
+      footer, footer p, footer div, footer a, footer span {
+        white-space: nowrap !important;
+      }
+    }
+
+  
+    /* Restore scrolling inside #portal-scroll-pane and keep footer non-blocking */
+    @media (min-width: 769px) {
+      html, body {
+        height: 100% !important;
+        overflow: hidden !important;
+      }
+      .portal-shell, .portal-layout {
+        height: calc(100vh - var(--portal-header-h, 64px)) !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+      }
+      #portal-scroll-pane {
+        flex: 1 1 0% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        pointer-events: auto !important;
+      }
+      footer {
+        pointer-events: none !important;
+      }
+      footer a, footer button {
+        pointer-events: auto !important;
+      }
+    }
+
+  
+    /* Desktop fix: native window scroll + sticky header & sidebar (fixes dead wheel/trackpad) */
+    @media (min-width: 769px) {
+      html, body {
+        height: auto !important;
+        min-height: 100vh !important;
+        overflow-x: clip !important;
+        overflow-y: auto !important;
+      }
+      header, .topbar, .site-header, nav.navbar {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 50 !important;
+      }
+      .portal-shell, .portal-layout {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+      }
+      #portal-sidebar.portal-sidebar {
+        position: sticky !important;
+        top: var(--portal-header-h, 64px) !important;
+        height: calc(100vh - var(--portal-header-h, 64px)) !important;
+        overflow-y: auto !important;
+        flex-shrink: 0 !important;
+      }
+      #portal-scroll-pane {
+        flex: 1 1 0% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        padding: 1.25rem 1.5rem 5rem !important;
+      }
+    }
+
+  </style>
+
+<style id="farestir-modal-layout-fix">
+  #addRestaurantModal {
+    box-sizing: border-box !important;
+  }
+  #addRestaurantModal > div,
+  #addRestaurantModal form,
+  #addRestaurantModal .modal-card,
+  #addRestaurantModal .modal-content {
+    box-sizing: border-box !important;
+    max-width: 540px !important;
+    width: calc(100% - 2rem) !important;
+    overflow-x: hidden !important;
+  }
+  #addRestaurantModal input[type="text"],
+  #addRestaurantModal input[type="tel"],
+  #addRestaurantModal input[type="url"],
+  #addRestaurantModal input[type="email"],
+  #addRestaurantModal select,
+  #addRestaurantModal textarea {
+    box-sizing: border-box !important;
+    width: 100% !important;
+  }
+  #addRestaurantModal #reqAuthCheck {
+    width: 16px !important;
+    height: 16px !important;
+    margin: 2px 0 0 0 !important;
+    flex: 0 0 auto !important;
+  }
+  #addRestaurantModal label:has(#reqAuthCheck),
+  #addRestaurantModal div:has(> #reqAuthCheck) {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    text-align: left !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    box-sizing: border-box !important;
+  }
+</style>
+
+</head>
+
+<body>
+
+  <header>
+    <h1 style="margin:0;display:flex;align-items:center;line-height:1;"><a href="index.html"
+        style="display:inline-flex;align-items:center;gap:0.75rem;text-decoration:none;color:inherit;line-height:1;"><img
+          src="farestir-icon.png?v=1" alt="FareStir"
+          style="height:66px;width:66px;border-radius:12px;object-fit:cover;display:block;" /><span
+          style="font-size:1.65rem;font-weight:800;letter-spacing:-0.02em;line-height:1;display:inline-flex;align-items:center;gap:0.55rem;transform:translateY(6px);"><span><span
+              style="color:#e69d35;">Fare</span><span style="color:#d8572a;">Stir</span><sup style="font-size:0.55em;color:#ffffff;margin-left:1px;font-weight:700;">™</sup></span><span
+            style="color:#e69d35;font-weight:400;opacity:0.65;">|</span><span><span
+              style="color:#e69d35;">Merchant</span> <span style="color:#d8572a;">Portal</span></span></span></a></h1>
+    <div id="nav-actions" class="hidden">
+      <span id="user-email-label" style="margin-right: 1rem; font-size: 0.875rem;"></span>
+      <button class="secondary" onclick="signOut()">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="portal-shell">
+        <aside id="portal-sidebar" class="portal-sidebar" aria-label="Merchant sections">
+      <button type="button" class="portal-sidebar-toggle" onclick="togglePortalSidebar()" aria-label="Toggle sidebar" style="color:#e69d35;border-color:rgba(230,157,53,0.4);">☰</button>
+      <button type="button" class="portal-nav-btn is-active" data-target="diner-clicks-card" onclick="selectPortalSection(this)"><span>📊</span><span class="portal-nav-label">Diner Clicks</span></button>
+      <button type="button" class="portal-nav-btn" data-target="profile-section" onclick="selectPortalSection(this)"><span>🏪</span><span class="portal-nav-label">Restaurant Profile</span></button>
+      <button type="button" class="portal-nav-btn" data-target="hours-section" onclick="selectPortalSection(this)"><span>🕒</span><span class="portal-nav-label">Business Hours</span></button>
+      <button type="button" class="portal-nav-btn" data-target="rest-dietary-options-chips" onclick="selectPortalSection(this)"><span>🥗</span><span class="portal-nav-label">Dietary Options</span></button>
+      <button type="button" class="portal-nav-btn" data-target="rest-service-seating-chips" onclick="selectPortalSection(this)"><span>🪑</span><span class="portal-nav-label">Seating &amp; Service</span></button>
+      <button type="button" class="portal-nav-btn" data-target="rest-drinks-parking-chips" onclick="selectPortalSection(this)"><span>🍸</span><span class="portal-nav-label">Drinks &amp; Parking</span></button>
+      <button type="button" class="portal-nav-btn" data-target="rest-amenities" onclick="selectPortalSection(this)"><span>✨</span><span class="portal-nav-label">Amenities</span></button>
+      <button type="button" class="portal-nav-btn" data-target="add-special-section" onclick="selectPortalSection(this)"><span>🍽️</span><span class="portal-nav-label">Add Special</span></button>
+      <button type="button" class="portal-nav-btn" data-target="add-coupon-section" onclick="selectPortalSection(this)"><span>🎟️</span><span class="portal-nav-label">Add Coupon</span></button>
+      <button type="button" class="portal-nav-btn" data-target="published-specials-section" onclick="selectPortalSection(this)"><span>📋</span><span class="portal-nav-label">Published Specials</span></button>
+      <button type="button" class="portal-nav-btn" data-target="account-settings-section" onclick="selectPortalSection(this)"><span>⚙️</span><span class="portal-nav-label">Account Settings</span></button>
+    </aside>
+    <main id="portal-scroll-pane" tabindex="0">
+<div class="portal-main">
+
+
+  <div class="container">
+    <div id="alert-box" class="status hidden"></div>
+
+    <!-- 1. AUTHENTICATION VIEW -->
+    <div id="auth-section" class="card"
+      style="max-width: 440px; margin: 0.25rem auto; padding: 1.15rem 1.55rem; background: linear-gradient(145deg, #182b49 0%, #101e36 100%); color: #ffffff; border: 2px solid #e69d35; box-shadow: 0 14px 30px rgba(24, 43, 73, 0.28);">
+      <style>#auth-section input { margin-bottom: 0.7rem; padding: 0.55rem 0.65rem; } #auth-section .cf-turnstile { margin: 0.25rem 0 0.6rem !important; }
+
+/* FARESTIR_SHELL_UNLOCK_V5 */
+html, body {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  scroll-padding-top: 96px;
+}
+header, .topbar, .site-header, nav.navbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 60 !important;
+}
+.portal-shell, .portal-layout {
+  display: flex !important;
+  height: auto !important;
+  min-height: calc(100vh - var(--portal-header-h, 64px)) !important;
+  overflow: visible !important;
+  align-items: flex-start !important;
+}
+#portal-scroll-pane, .portal-main {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+    scroll-behavior: auto !important;
+    scroll-snap-type: none !important;
+}
+@media (min-width: 821px) {
+  #portal-sidebar.portal-sidebar {
+    position: sticky !important;
+    top: var(--portal-header-h, 64px) !important;
+    height: calc(100vh - var(--portal-header-h, 64px)) !important;
+    max-height: calc(100vh - var(--portal-header-h, 64px)) !important;
+    overflow-y: auto !important;
+    align-self: flex-start !important;
+    z-index: 45 !important;
+  }
+}
+@media (max-width: 820px) {
+  .portal-shell, .portal-layout {
+    flex-direction: column !important;
+  }
+  #portal-sidebar.portal-sidebar,
+  #portal-sidebar.portal-sidebar.collapsed {
+    position: sticky !important;
+    top: var(--portal-mobile-header-h, 64px) !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 0.45rem 0.75rem !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    z-index: 50 !important;
+  }
+  footer {
+    position: static !important;
+    width: 100% !important;
+    white-space: normal !important;
+  }
+  [id$='-section'], #restaurant-workspace, #profile-section, #hours-editor, #add-special-section, #add-coupon-section {
+    scroll-margin-top: 136px !important;
+  }
+}
+
+/* FARESTIR_CENTER_BOTTOM_SETTLE_V7 */
+html, body, .portal-shell, .portal-layout, #portal-scroll-pane, .portal-main, #account-section {
+  overflow-anchor: none !important;
+}
+#portal-scroll-pane, .portal-main {
+  padding-bottom: 6.5rem !important;
+}
+@media (min-width: 769px) {
+  footer {
+    position: static !important;
+    clear: both !important;
+    width: 100% !important;
+    margin-top: 2rem !important;
+  }
+}
+
+/* FARESTIR_FOOTER_LEGIBILITY */
+footer, footer.portal-footer, .site-footer {
+  background: rgba(24, 43, 73, 0.88) !important;
+  color: #f8fafc !important;
+  backdrop-filter: blur(6px);
+  border-top: 1px solid rgba(230, 157, 53, 0.35);
+}
+footer a {
+  color: #f59e0b !important;
+}
+
+/* FARESTIR_SIDEBAR_STICKY_V9 */
+@media (min-width: 821px) {
+  .portal-shell, .portal-layout {
+    display: flex !important;
+    align-items: flex-start !important;
+    overflow: visible !important;
+  }
+  #portal-sidebar.portal-sidebar,
+  #portal-sidebar.portal-sidebar.collapsed {
+    position: sticky !important;
+    top: var(--portal-header-h, 76px) !important;
+    align-self: flex-start !important;
+    height: calc(100vh - var(--portal-header-h, 76px)) !important;
+    max-height: calc(100vh - var(--portal-header-h, 76px)) !important;
+    overflow-y: auto !important;
+    z-index: 45 !important;
+  }
+}
+
+/* FARESTIR_DESKTOP_SIDEBAR_FIX */
+@media (min-width: 821px) {
+  html, body {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-x: clip !important;
+    overflow-y: auto !important;
+  }
+  .portal-shell, .portal-layout {
+    display: flex !important;
+    align-items: flex-start !important;
+    height: auto !important;
+    min-height: calc(100vh - var(--portal-header-h, 76px)) !important;
+    overflow: visible !important;
+  }
+  #portal-sidebar.portal-sidebar,
+  #portal-sidebar.portal-sidebar.collapsed {
+    position: sticky !important;
+    top: var(--portal-header-h, 76px) !important;
+    align-self: flex-start !important;
+    height: calc(100vh - var(--portal-header-h, 76px)) !important;
+    max-height: calc(100vh - var(--portal-header-h, 76px)) !important;
+    overflow-y: auto !important;
+    z-index: 45 !important;
+  }
+  #portal-scroll-pane, .portal-main {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
+
+
+/* FARESTIR_FIXED_CHROME_V1 */
+@media (min-width: 821px) {
+  header, .topbar, .site-header, nav.navbar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 60 !important;
+  }
+  #portal-sidebar.portal-sidebar,
+  #portal-sidebar.portal-sidebar.collapsed {
+    position: fixed !important;
+    top: var(--portal-header-h, 76px) !important;
+    left: 0 !important;
+    width: 230px !important;
+    height: calc(100vh - var(--portal-header-h, 76px)) !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    z-index: 50 !important;
+  }
+  .portal-shell, .portal-layout {
+    display: block !important;
+    padding-top: var(--portal-header-h, 76px) !important;
+    padding-left: 0 !important;
+    overflow: visible !important;
+  }
+  #portal-scroll-pane, .portal-main {
+    margin-left: 230px !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+  footer {
+    margin-left: 230px !important;
+  }
+}
+
+/* FARESTIR_FOOTER_CHROME_MATCH */
+footer {
+  background: #182b49 !important;
+  background-color: #182b49 !important;
+  color: #f8fafc !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+
+
+
+
+
+/* FARESTIR_LOCKED_FOOTER_SHELL_V7 */
+@media (min-width: 821px) {
+  html, body {
+    height: 100vh !important;
+    overflow: hidden !important;
+  }
+  footer {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin-left: 0 !important;
+    padding-left: calc(228px + 1rem) !important;
+    padding-right: 1rem !important;
+    height: var(--portal-footer-h, 58px) !important;
+    z-index: 70 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    background: #182b49 !important;
+    color: #f8fafc !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-sizing: border-box !important;
+  }
+  #portal-sidebar.portal-sidebar,
+  #portal-sidebar.portal-sidebar.collapsed {
+    position: fixed !important;
+    top: var(--portal-header-h, 76px) !important;
+    left: 0 !important;
+    width: 228px !important;
+    height: calc(100vh - var(--portal-header-h, 76px)) !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+    z-index: 50 !important;
+  }
+  .portal-shell, .portal-layout {
+    display: block !important;
+    height: 100vh !important;
+    overflow: hidden !important;
+    padding-top: var(--portal-header-h, 76px) !important;
+    padding-bottom: var(--portal-footer-h, 58px) !important;
+    padding-left: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #portal-scroll-pane, .portal-main {
+    margin-left: 228px !important;
+    width: calc(100% - 228px) !important;
+    max-width: none !important;
+    height: calc(100vh - var(--portal-header-h, 76px) - var(--portal-footer-h, 58px)) !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+    padding: 1.25rem 1.5rem 3.5rem !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  #portal-scroll-pane [id] {
+    scroll-margin-top: 16px !important;
+  }
+  #portal-scroll-pane > *,
+  .portal-main > *,
+  #portal-scroll-pane #dashboard-section,
+  .portal-main #dashboard-section,
+  #portal-scroll-pane .card,
+  .portal-main .card {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+  }
+}
+</style><h2 id="auth-title" style="color: #ffffff; margin-bottom: 0.3rem;">Merchant Sign In</h2>
+      <p style="color: #e2e8f0; font-size: 0.9rem; margin-bottom: 1.25rem;">Sign in or create an account to claim your
+        restaurant and publish daily specials.</p>
+      <form id="auth-form" onsubmit="event.preventDefault(); handleAuth('signin');">
+        <label for="email" style="color: #f8fafc;">Email Address</label>
+        <input type="email" id="email" name="email" autocomplete="username" placeholder="you@restaurant.com" required
+          style="background: rgba(255, 255, 255, 0.95); color: #0f172a; border-color: rgba(255,255,255,0.25);" />
+        <label for="password" style="color: #f8fafc;">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" placeholder="••••••••"
+          required
+          style="background: rgba(255, 255, 255, 0.95); color: #0f172a; border-color: rgba(255,255,255,0.25);" />
+        <p id="pwHint" style="display:none; font-size:0.8rem; color:rgba(226,232,240,0.85); margin:0.35rem 0 0.5rem;">Passwords must be at least 8 characters long and include an uppercase letter, a lowercase letter, a number, and a symbol.</p>
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAGmPBs8rfzYGjwob" data-theme="dark"
+          style="margin: 0.5rem 0 0.65rem;"></div>
+
+        <div class="actions">
+          <button type="submit" id="signin-btn">Sign In</button>
+          <button type="button" class="secondary" onclick="openTermsModal()"
+            style="background: #d8572a; color: #ffffff; font-weight: 700;">Create Account</button>
+        </div>
+        <div id="auth-status" style="margin-top:0;font-size:0.85rem;font-weight:600;min-height:0;"></div>
+        <div style="margin-top: 1rem; font-size: 0.85rem;">
+          <a href="#" onclick="requestPasswordReset(); return false;" style="color: #e69d35;">Forgot password?</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- 1B. PASSWORD RECOVERY VIEW (Shown when arriving from reset email link) -->
+    <div id="reset-password-section" class="card hidden"
+      style="max-width: 440px; margin: 3rem auto; padding: 2rem 1.75rem; background: linear-gradient(145deg, #182b49 0%, #101e36 100%); color: #ffffff; border: 2px solid #e69d35; box-shadow: 0 14px 30px rgba(24, 43, 73, 0.28);">
+      <h2 style="color: #ffffff; margin-bottom: 0.4rem;">Set New Password</h2>
+      <p style="color: #e2e8f0; font-size: 0.9rem; margin-bottom: 1.25rem;">Enter a new password for your FareStir
+        Merchant Portal account.</p>
+      <form onsubmit="event.preventDefault(); completePasswordReset();">
+        <label for="recovery-password" style="color: #f8fafc;">New Password (min 6 characters)</label>
+        <input type="password" id="recovery-password" autocomplete="new-password" minlength="6" placeholder="••••••••"
+          required
+          style="background: rgba(255, 255, 255, 0.95); color: #0f172a; border-color: rgba(255,255,255,0.25);" />
+        <label for="recovery-password-confirm" style="color: #f8fafc;">Confirm New Password</label>
+        <input type="password" id="recovery-password-confirm" autocomplete="new-password" minlength="6"
+          placeholder="••••••••" required
+          style="background: rgba(255, 255, 255, 0.95); color: #0f172a; border-color: rgba(255,255,255,0.25);" />
+        <div class="actions">
+          <button type="submit">Save New Password</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 2. EMAIL VERIFICATION GATE (Shown if logged in before confirming email) -->
+    <div id="verify-email-section" class="card hidden" style="max-width: 520px; margin: 3rem auto;">
+      <h2>Confirm Your Email Address</h2>
+      <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.5;">
+        We sent a verification link to <strong id="unverified-email"></strong>. Please click that link in your inbox
+        before selecting and claiming your restaurant.
+      </p>
+      <div class="actions">
+        <button onclick="checkVerificationStatus()">I've Confirmed My Email</button>
+        <button class="secondary" onclick="resendVerification()">Resend Email</button>
+      </div>
+    </div>
+
+    <!-- 3. DASHBOARD VIEW (LOGGED IN & EMAIL VERIFIED) -->
+    <div id="dashboard-section" class="hidden">
+
+      <!-- PENDING CLAIM REQUEST CARD (Shown when user submitted a claim awaiting admin review) -->
+      <div id="pending-claim-card" class="card hidden" style="max-width: 560px; margin: 0.5rem auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <h2 style="margin:0;">Ownership Verification Pending</h2>
+          <span class="badge pending">Under Review</span>
+        </div>
+        <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.55; margin-top: 0.75rem;">
+          We received your request to claim <strong id="pending-claim-rest-name">your restaurant</strong> as
+          <strong id="pending-claim-email"></strong>. To keep restaurant listings secure and prevent unauthorized
+          claims, our team reviews and verifies ownership before activating your workspace.
+        </p>
+        <p style="color: var(--muted); font-size: 0.9rem; line-height: 1.5;">
+          Once approved, simply refresh this page to access your restaurant workspace and publish daily specials. Need
+          assistance? Email <a href="mailto:information@farestir.com">information@farestir.com</a>.
+        </p>
+      </div>
+
+      <!-- CLAIM RESTAURANT CARD (Shown ONLY if verified user has no claimed restaurant yet) -->
+      <div id="claim-card" class="card hidden">
+        <h2>Select Your Restaurant</h2>
+        <p id="claim-subtitle" style="color: var(--muted); font-size: 0.9rem;">
+          Choose your single restaurant below to claim your listing and manage your specials, menu, and links.
+        </p>
+
+        <label for="restaurant-search" style="margin-top:0.25rem;margin-bottom:0.25rem;font-size:0.85rem;">Search
+          Directory</label>
+        <input type="text" id="restaurant-search" style="padding:0.5rem 0.75rem;margin-bottom:0.5rem;"
+          placeholder="Filter by restaurant name, address, or city..." oninput="filterRestaurants()" />
+
+        <div id="restaurant-list" class="restaurant-list-box"></div>
+        <div class="list-meta">
+          <span id="list-count-label">Loading restaurants...</span>
+          <span>Scroll list to see more • Select 1</span>
+        </div>
+
+        <label class="claim-acknowledgment" style="display:flex; gap:10px; align-items:flex-start; margin:0.75rem 0 0.85rem; font-size:0.88rem; line-height:1.45; cursor:pointer;">
+          <input type="checkbox" id="claimTermsCheckbox" required style="width:auto; margin:0.2rem 0 0 0; flex:0 0 auto;" />
+          <span>I confirm that I am authorized to manage this restaurant and take full responsibility for reviewing and correcting all listing content—including any pre-seeded details—as well as the accuracy, legality, and appropriateness of all specials, hours, and updates posted on FareStir.</span>
+        </label>
+
+        <button id="checkout-btn" onclick="startCheckout()" disabled style="padding:0.65rem 1rem;">Select a Restaurant
+          to Continue</button>
+        <div style="margin-top:0.85rem; padding-top:0.85rem; border-top:1px solid #cbd5e1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+          <span style="font-size:0.88rem; color:#475569;">Don't see your restaurant listed?</span>
+          <button type="button" id="openAddRestaurantBtn"
+            style="background:#1d4ed8; color:#fff; border:none; border-radius:6px; padding:0.55rem 0.95rem; font-weight:600; cursor:pointer; font-size:0.88rem;">
+            + Create Restaurant
+          </button>
+        </div>
+      </div>
+
+      <!-- RESTAURANT MANAGEMENT (Shown ONLY once claimed & subscribed) -->
+      <div id="restaurant-workspace" class="hidden">
+        <div id="pending-review-banner" class="status warning hidden">
+          <strong>Pending Domain Verification:</strong> Your signup email domain did not match this restaurant's website
+          domain. You can edit your profile and draft/publish specials right now, and our team will verify your
+          affiliation shortly so your specials go live in the FareStir iOS app.
+        </div>
+
+        <!-- DINER CLICKS & ENGAGEMENT ANALYTICS -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;" id="diner-clicks-card">
+            <h3 style="margin:0;">Diner Clicks (Last 30 Days)</h3>
+            <button type="button" id="refresh-analytics-btn" style="padding:0.3rem 0.7rem; font-size:0.8rem; background:#d8572a; color:#ffffff; border:1px solid #b8441c; border-radius:6px; font-weight:600; cursor:pointer; transition:all 0.2s ease;" onclick="loadAnalytics(true)">Refresh Click Count</button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.65rem; text-align:center;">
+            <div style="background:#d8572a; border:1px solid #b8441c; border-radius:8px; padding:0.65rem;">
+              <div id="stat-specials" style="font-size:1.35rem; font-weight:800; color:#ffffff;">0</div>
+              <div style="font-size:0.78rem; font-weight:600; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; gap:4px; margin-top:2px;"><span style="color:#ffffff; display:inline-flex;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg></span><span>Workspace</span></div>
+            </div>
+            <div style="background:#d8572a; border:1px solid #b8441c; border-radius:8px; padding:0.65rem;">
+              <div id="stat-menu" style="font-size:1.35rem; font-weight:800; color:#ffffff;">0</div>
+              <div style="font-size:0.78rem; font-weight:600; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; gap:4px; margin-top:2px;"><span style="color:#ffffff; display:inline-flex;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span><span>Menu</span></div>
+            </div>
+            <div style="background:#d8572a; border:1px solid #b8441c; border-radius:8px; padding:0.65rem;">
+              <div id="stat-reserve" style="font-size:1.35rem; font-weight:800; color:#ffffff;">0</div>
+              <div style="font-size:0.78rem; font-weight:600; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; gap:4px; margin-top:2px;"><span style="color:#ffffff; display:inline-flex;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span>Reserve</span></div>
+            </div>
+
+            <div style="background:#e69d35; border:1px solid #c98322; border-radius:8px; padding:0.65rem;">
+              <div id="stat-website" style="font-size:1.35rem; font-weight:800; color:#ffffff;">0</div>
+              <div style="font-size:0.78rem; font-weight:600; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; gap:4px; margin-top:2px;"><span style="color:#ffffff; display:inline-flex;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><span>Website</span></div>
+            </div>
+            <div style="background:#e69d35; border:1px solid #c98322; border-radius:8px; padding:0.65rem;">
+              <div id="stat-map" style="font-size:1.35rem; font-weight:800; color:#ffffff;">0</div>
+              <div style="font-size:0.78rem; font-weight:600; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; gap:4px; margin-top:2px;"><span style="color:#ffffff; display:inline-flex;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span>Map</span></div>
+            </div>
+            <div style="background:#e69d35; border:1px solid #c98322; border-radius:8px; padding:0.65rem;">
+              <div id="stat-call" style="font-size:1.35rem; font-weight:800; color:#ffffff;">0</div>
+              <div style="font-size:0.78rem; font-weight:600; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; gap:4px; margin-top:2px;"><span style="color:#ffffff; display:inline-flex;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span>Call</span></div>
+            </div>
+
+            <div style="background:#d8572a; border:1px solid #b8441c; border-radius:8px; padding:0.65rem;">
+              <div id="stat-coupons" style="font-size:1.35rem; font-weight:800; color:#ffffff;">0</div>
+              <div style="font-size:0.78rem; font-weight:600; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; gap:4px; margin-top:2px;"><span style="color:#ffffff; display:inline-flex;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg></span><span>Coupon</span></div>
+            </div>
+            <div style="background:#d8572a; border:1px solid #b8441c; border-radius:8px; padding:0.65rem;">
+              <div id="stat-events" style="font-size:1.35rem; font-weight:800; color:#ffffff;">0</div>
+              <div style="font-size:0.78rem; font-weight:600; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; gap:4px; margin-top:2px;"><span style="color:#ffffff; display:inline-flex;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg></span><span>Events</span></div>
+            </div>
+            <div style="background:#d8572a; border:1px solid #b8441c; border-radius:8px; padding:0.65rem;">
+              <div id="stat-hh" style="font-size:1.35rem; font-weight:800; color:#ffffff;">0</div>
+              <div style="font-size:0.78rem; font-weight:600; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; gap:4px; margin-top:2px;"><span style="color:#ffffff; display:inline-flex;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h8"/><path d="M12 15v7"/><path d="M19 3H5l7 12 7-12z"/></svg></span><span>Happy Hour</span></div>
+            </div>
+          </div>
+
+          <div style="margin-top:0.75rem; background:#182b49; color:#ffffff; border-radius:8px; padding:0.75rem 1rem; display:flex; justify-content:center; align-items:center; gap:0.65rem; text-align:center;">
+            <span style="font-size:0.95rem; font-weight:600; color:#e2e8f0;">Total Clicks (Last 30 Days):</span>
+            <span id="stat-total" style="font-size:1.4rem; font-weight:800; color:#e69d35;">0</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;" id="profile-section">
+            <h2 id="rest-name" style="margin:0;">Restaurant Name</h2>
+            <span id="verification-badge" class="badge live" style="background:#182b49; color:#ffffff;">Verified Merchant</span>
+          </div>
+          <p id="rest-address" style="color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem;"></p>
+
+          <div class="row">
+            <div>
+              <label for="rest-phone">Phone Number</label>
+              <input type="text" id="rest-phone" placeholder="(910) 555-0199" />
+            </div>
+            <div>
+              <label for="rest-website">Website URL</label>
+              <input type="url" id="rest-website" placeholder="https://yourrestaurant.com" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="rest-menu">Direct Menu URL</label>
+              <input type="url" id="rest-menu" placeholder="https://yourrestaurant.com/menu" />
+            </div>
+            <div>
+              <label for="rest-specials">Specials Page URL (Optional)</label>
+              <input type="url" id="rest-specials" placeholder="https://yourrestaurant.com" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="rest-res">Reservation URL (Optional)</label>
+              <input type="url" id="rest-res" placeholder="https://resy.com/..." />
+            </div>
+            <div>
+              <label for="rest-cuisine">Cuisine / Restaurant Type</label>
+              <select id="rest-cuisine">
+                <option value="">Select Cuisine (Optional)</option>
+                <option value="American">American</option>
+                <option value="Asian">Asian</option>
+                <option value="Bar &amp; Pub">Bar &amp; Pub</option>
+                <option value="BBQ">BBQ</option>
+                <option value="Breakfast &amp; Cafe">Breakfast &amp; Cafe</option>
+                <option value="Burgers">Burgers</option>
+                <option value="Burgers &amp; Fast Casual">Burgers &amp; Fast Casual</option>
+                <option value="Deli &amp; Sandwiches">Deli &amp; Sandwiches</option>
+                <option value="Desserts &amp; Treats">Desserts &amp; Treats</option>
+                <option value="Indian">Indian</option>
+                <option value="Italian">Italian</option>
+                <option value="Mediterranean">Mediterranean</option>
+                <option value="Mexican">Mexican</option>
+                <option value="Pizza">Pizza</option>
+                <option value="Seafood">Seafood</option>
+                <option value="Steakhouse">Steakhouse</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top: 0.75rem; margin-bottom: 0.9rem; padding: 0.85rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;" id="hours-section">
+              <label style="margin:0; font-weight:700;">Business Hours (Optional)</label>
+              <button type="button" onclick="copyMondayHours()" style="width:auto; padding:0.3rem 0.65rem; font-size:0.78rem; background:#d8572a; color:#ffffff; border-radius:6px; margin:0;">Copy Monday to Tue–Fri</button>
+            </div>
+            <div id="hours-editor" style="display:grid; gap:0.45rem;"></div>
+            <p style="margin:0.45rem 0 0; font-size:0.78rem; color:var(--muted);">Example: 11:00 AM–9:00 PM (leave blank if unknown, or check Closed).</p>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.75rem; margin-bottom:1rem;">
+            <div>
+              <label for="rest-price-tier" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Price Tier</label>
+              <select id="rest-price-tier">
+                <option value="">Not specified</option>
+                <option value="$">$ — Under $15 / person</option>
+                <option value="$$">$$ — $15–$30 / person</option>
+                <option value="$$$">$$$ — $30–$60 / person</option>
+                <option value="$$$$">$$$$ — Over $60 / person</option>
+              </select>
+            </div>
+            <div>
+              <label for="rest-business-status" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Business Status</label>
+              <select id="rest-business-status">
+                <option value="">Open / Normal</option>
+                <option value="CLOSED_TEMPORARILY">Temporarily Closed</option>
+              </select>
+            </div>
+            <div>
+              <label for="rest-reopening-date" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Reopening Date</label>
+              <input id="rest-reopening-date" type="date" />
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem; margin-bottom:1rem;">
+            <div>
+              <label for="rest-business-email" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Business Email</label>
+              <input id="rest-business-email" type="email" placeholder="owner@restaurant.com" />
+            </div>
+            <div>
+              <label for="rest-order-url" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Online Ordering URL</label>
+              <input id="rest-order-url" type="url" placeholder="https://..." />
+            </div>
+            <div>
+              <label for="rest-gift-card-url" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Gift Card URL</label>
+              <input id="rest-gift-card-url" type="url" placeholder="https://..." />
+            </div>
+            <div>
+              <label for="rest-facebook-url" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Facebook URL</label>
+              <input id="rest-facebook-url" type="url" placeholder="https://facebook.com/..." />
+            </div>
+            <div>
+              <label for="rest-instagram-url" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Instagram URL</label>
+              <input id="rest-instagram-url" type="url" placeholder="https://instagram.com/..." />
+            </div>
+          </div>
+
+          <div style="margin-bottom:1.1rem;">
+            <div style="margin-bottom:0.85rem;">
+              <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.45rem;">
+                Dietary Options <span style="font-weight:400; color:var(--muted);">(optional — select any that apply)</span>
+              </div>
+              <div id="rest-dietary-options-chips" role="group" aria-label="Dietary Options" style="display:flex; flex-wrap:wrap; gap:0.45rem;"></div>
+              <input id="rest-dietary-options" type="hidden" />
+            </div>
+            <div style="margin-bottom:0.85rem;">
+              <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.45rem;">
+                Seating &amp; Service <span style="font-weight:400; color:var(--muted);">(optional — select any that apply)</span>
+              </div>
+              <div id="rest-service-seating-chips" role="group" aria-label="Seating &amp; Service" style="display:flex; flex-wrap:wrap; gap:0.45rem;"></div>
+              <input id="rest-service-seating" type="hidden" />
+            </div>
+            <div>
+              <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.45rem;">
+                Drinks &amp; Parking <span style="font-weight:400; color:var(--muted);">(optional — select any that apply)</span>
+              </div>
+              <div id="rest-drinks-parking-chips" role="group" aria-label="Drinks &amp; Parking" style="display:flex; flex-wrap:wrap; gap:0.45rem;"></div>
+              <input id="rest-drinks-parking" type="hidden" />
+            </div>
+          </div>
+          <div style="margin-top:1.1rem; margin-bottom:1.1rem;">
+            <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.45rem;">
+              Amenities <span style="font-weight:400; color:var(--muted);">(optional — select any that apply)</span>
+            </div>
+            <div id="rest-amenities" role="group" aria-label="Amenities"
+                 style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+              <button type="button" class="amenity-chip" data-field="has_patio" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Patio</button>
+              <button type="button" class="amenity-chip" data-field="has_live_music" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Live Music</button>
+              <button type="button" class="amenity-chip" data-field="is_dog_friendly" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Dog Friendly</button>
+              <button type="button" class="amenity-chip" data-field="is_seasonal" data-selected="false"
+                      aria-pressed="false" onclick="toggleAmenityChip(this)"
+                      style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Seasonal</button>
+            </div>
+          </div>
+          <div style="margin-top:0.85rem; margin-bottom:0.85rem;">
+            <label style="display:block; font-weight:600; font-size:0.9rem; margin-bottom:0.4rem;">
+              Identifies As <span style="font-weight:400; color:var(--muted);">(optional — select any that apply)</span>
+            </label>
+            <div id="rest-owner-identities" role="group" aria-label="Identifies As"
+                 style="display:flex; flex-wrap:wrap; gap:0.45rem; max-width:100%;">
+              <button type="button" class="owner-id-chip" data-value="Women-Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Women-Owned</button>
+              <button type="button" class="owner-id-chip" data-value="Black-Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Black-Owned</button>
+              <button type="button" class="owner-id-chip" data-value="Latino/Hispanic-Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Latino/Hispanic-Owned</button>
+              <button type="button" class="owner-id-chip" data-value="Asian-Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Asian-Owned</button>
+              <button type="button" class="owner-id-chip" data-value="Indigenous-Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Indigenous-Owned</button>
+              <button type="button" class="owner-id-chip" data-value="Veteran-Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Veteran-Owned</button>
+              <button type="button" class="owner-id-chip" data-value="Disability-Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Disability-Owned</button>
+              <button type="button" class="owner-id-chip" data-value="Family-Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Family-Owned</button>
+              <button type="button" class="owner-id-chip" data-value="Locally Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Locally Owned</button>
+            </div>
+            <small style="display:block; color:var(--muted); margin-top:0.3rem;">
+              Only shown on your claimed FareStir card if one or more options are selected.
+            </small>
+          </div>
+          <button id="save-restaurant-btn" onclick="updateRestaurant()">Save Restaurant Details</button>
+          <div id="restaurant-save-status" class="status hidden" style="margin-top:0.75rem; margin-bottom:0;"></div>
+        </div>
+
+        <!-- CREATE SPECIAL CARD -->
+        <div class="card">
+          <h3 id="add-special-section">Add A New Special</h3>
+          <div class="row">
+            <div>
+              <label for="sp-title">Special Title *</label>
+              <input type="text" id="sp-title" placeholder="e.g., Taco Tuesday & $5 Margaritas" />
+            </div>
+            <div style="display:grid; grid-template-columns: 115px minmax(0, 1fr); gap:0.5rem; align-items:end;">
+              <div>
+                <label for="sp-price-amount">Price (Optional)</label>
+                <div style="display:flex; align-items:center; border:1px solid var(--border); border-radius:8px; background:#fff; padding:0 0.55rem;">
+                  <span style="color:var(--muted); font-weight:700; font-size:0.9rem; margin-right:0.25rem;">$</span>
+                  <input type="number" id="sp-price-amount" min="0" step="0.01" inputmode="decimal" placeholder="12.99" style="border:none; box-shadow:none; padding:0.55rem 0; margin:0; width:100%; min-width:0; background:transparent;" />
+                </div>
+              </div>
+              <div>
+                <label for="sp-price-note">Short Description (Optional)</label>
+                <input type="text" id="sp-price-note" maxlength="40" placeholder="e.g., Margaritas" style="margin:0; min-width:0;" />
+              </div>
+            </div>
+          </div>
+          <div style="margin-bottom:0.9rem;">
+            <div style="margin-bottom:0.85rem;">
+              <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.45rem;">Category *</div>
+              <div id="sp-category-chips" role="group" aria-label="Category" style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+                <button type="button" class="sp-cat-chip" data-value="Food" onclick="selectSpCategoryChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #1d4ed8; background:#1d4ed8; color:#fff; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Food</button>
+                <button type="button" class="sp-cat-chip" data-value="Drinks" onclick="selectSpCategoryChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Drinks</button>
+                <button type="button" class="sp-cat-chip" data-value="Happy Hour" onclick="selectSpCategoryChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Happy Hour</button>
+                <button type="button" class="sp-cat-chip" data-value="Events" onclick="selectSpCategoryChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Events (Music Bingo, Trivia, Live Music)</button>
+                <button type="button" class="sp-cat-chip" data-value="Lunch" onclick="selectSpCategoryChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Lunch</button>
+                <button type="button" class="sp-cat-chip" data-value="Dinner" onclick="selectSpCategoryChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Dinner</button>
+                <button type="button" class="sp-cat-chip" data-value="Brunch" onclick="selectSpCategoryChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Brunch</button>
+              </div>
+              <input id="sp-category" type="hidden" value="Food" />
+            </div>
+            <div>
+              <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.45rem;">Days Active *</div>
+              <div id="sp-days-chips" role="group" aria-label="Days Active" style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+                <button type="button" class="sp-day-chip" data-value="Daily" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #1d4ed8; background:#1d4ed8; color:#fff; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Daily</button>
+                <button type="button" class="sp-day-chip" data-value="Monday" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Monday</button>
+                <button type="button" class="sp-day-chip" data-value="Tuesday" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Tuesday</button>
+                <button type="button" class="sp-day-chip" data-value="Wednesday" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Wednesday</button>
+                <button type="button" class="sp-day-chip" data-value="Thursday" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Thursday</button>
+                <button type="button" class="sp-day-chip" data-value="Friday" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Friday</button>
+                <button type="button" class="sp-day-chip" data-value="Saturday" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Saturday</button>
+                <button type="button" class="sp-day-chip" data-value="Sunday" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Sunday</button>
+                <button type="button" class="sp-day-chip" data-value="Weekdays (Mon–Fri)" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Weekdays (Mon–Fri)</button>
+                <button type="button" class="sp-day-chip" data-value="Weekends (Sat–Sun)" onclick="selectSpDayChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Weekends (Sat–Sun)</button>
+              </div>
+              <input id="sp-days" type="hidden" value="Daily" />
+            </div>
+          </div>
+          <label for="sp-desc">Description (Optional)</label>
+          <textarea id="sp-desc" rows="2" placeholder="Details, hours, or happy hour terms..."></textarea>
+          <div id="sp-image-field">
+            <label for="sp-image">Special Image (Optional — JPG, PNG, WebP up to 5MB)</label>
+            <input type="file" id="sp-image" accept="image/jpeg,image/png,image/webp" />
+          </div>
+          <button id="publish-sp-btn" onclick="createSpecial()">Publish Special</button>
+          <div id="sp-status" style="margin-top:0.65rem;font-size:0.9rem;font-weight:600;"></div>
+        </div>
+
+        <!-- CREATE COUPON CARD -->
+        <div class="card">
+          <h3 id="add-coupon-section">Add A New Coupon</h3>
+          <label for="cp-image">Coupon Image (JPG, PNG, WebP up to 5MB) *</label>
+          <input type="file" id="cp-image" accept="image/jpeg,image/png,image/webp" />
+          <button type="button" id="publish-cp-btn" onclick="createCoupon()">Publish Coupon</button>
+          <div id="cp-status" style="margin-top:0.65rem;font-size:0.9rem;font-weight:600;"></div>
+        </div>
+
+        <!-- EXISTING SPECIALS LIST -->
+        <div class="card">
+          <h3 id="published-specials-section">Your Published Specials & Coupons</h3>
+          <div id="specials-list"></div>
+        </div>
+
+        <!-- ACCOUNT MAINTENANCE CARD -->
+        <div class="card">
+          <h3 id="account-settings-section">Account Settings</h3>
+          <div class="row">
+            <div>
+              <label for="new-password">New Password</label>
+              <input type="password" id="new-password" autocomplete="new-password" placeholder="Enter new password" />
+              <button class="secondary" onclick="updatePassword()">Update Password</button>
+              <div id="password-status" style="margin-top:0.5rem; font-size:0.85rem; font-weight:600; min-height:1.1rem;"></div>
+            </div>
+            <div>
+              <label for="new-email">Update Account Email</label>
+              <input type="email" id="new-email" autocomplete="off" placeholder="new-email@restaurant.com" />
+              <button class="secondary" onclick="updateEmail()">Update Email</button>
+              <div id="email-status" style="margin-top:0.5rem; font-size:0.85rem; font-weight:600; min-height:1.1rem;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    const SUPABASE_URL = 'https://hopxznymhvoefmptphto.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_wZYX1wEwsE4jMWcXczzceA_f77kz9cp';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Toggle to true when ready to re-enable Stripe Checkout subscriptions
+    const BILLING_ENABLED = false;
+
+    let currentUser = null;
+    let currentRestaurant = null;
+    let unclaimedList = [];
+    let selectedRestaurantId = null;
+    let isRecoveryMode = false;
+
+    // Auto-clear stale JWT if user was deleted from Supabase Auth
+    sb.auth.getUser().then(({ error }) => {
+      if (error && error.message && error.message.includes('User from sub claim in JWT does not exist')) {
+        sb.auth.signOut({ scope: 'local' }).then(() => window.location.reload());
+      }
+    });
+
+    function setTextById(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text ?? '';
+    }
+
+    function showAlert(msg, type = 'success') {
+      const box = document.getElementById('alert-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.className = `status ${type}`;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 6000);
+    }
+
+    function showAuthView() {
+      const pwInput = document.getElementById('password');
+      if (pwInput) pwInput.value = '';
+      document.getElementById('auth-section').classList.remove('hidden');
+      document.getElementById('reset-password-section').classList.add('hidden');
+      document.getElementById('verify-email-section').classList.add('hidden');
+      document.getElementById('dashboard-section').classList.add('hidden');
+      document.getElementById('nav-actions').classList.add('hidden');
+    }
+
+    // Register auth state listener BEFORE init() so PASSWORD_RECOVERY is never missed
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        isRecoveryMode = true;
+        currentUser = session?.user || null;
+        document.getElementById('auth-section').classList.add('hidden');
+        document.getElementById('verify-email-section').classList.add('hidden');
+        document.getElementById('dashboard-section').classList.add('hidden');
+        document.getElementById('reset-password-section').classList.remove('hidden');
+        showAlert('Enter and save your new password below.');
+      }
+    });
+
+    async function init() {
+      if (BILLING_ENABLED) {
+        const sub = document.getElementById('claim-subtitle');
+        if (sub) sub.textContent = 'Choose your single restaurant below to start your subscription. Your listing is reserved once checkout completes.';
+      }
+
+      const params = new URLSearchParams(window.location.search);
+
+      // 1. Handle Approve/Reject redirect from admin verification email
+      if (params.get('force_login') === '1') {
+        await sb.auth.signOut({ scope: 'local' });
+        currentUser = null;
+        currentRestaurant = null;
+        selectedRestaurantId = null;
+
+        const heading = params.get('claim_heading');
+        const body = params.get('claim_body');
+        const isErr = params.get('claim_error') === '1';
+
+        window.history.replaceState({}, '', window.location.pathname);
+        showAuthView();
+
+        if (heading) {
+          const notice = body
+            ? `${heading} — ${body} Please sign in below.`
+            : `${heading} Please sign in below.`;
+          const box = document.getElementById('alert-box');
+          box.textContent = notice;
+          box.className = `status ${isErr ? 'error' : 'success'}`;
+          box.classList.remove('hidden');
+        }
+        return;
+      }
+
+      // 2. Handle password reset link landing state
+      if (isRecoveryMode || window.location.hash.includes('type=recovery') || params.get('type') === 'recovery') {
+        document.getElementById('auth-section').classList.add('hidden');
+        document.getElementById('verify-email-section').classList.add('hidden');
+        document.getElementById('dashboard-section').classList.add('hidden');
+        document.getElementById('reset-password-section').classList.remove('hidden');
+        return;
+      }
+
+      // 3. Handle Stripe checkout query notices
+      if (params.get('checkout') === 'canceled') {
+        selectedRestaurantId = null;
+        window.history.replaceState({}, '', window.location.pathname);
+        showAlert('Checkout was canceled. No restaurant was claimed—you can select one below whenever you are ready.', 'warning');
+      } else if (params.get('checkout') === 'success') {
+        window.history.replaceState({}, '', window.location.pathname);
+        showAlert('Subscription active! Your restaurant has been linked to your account.');
+      }
+
+      // 4. Load active session and sync latest user email/claims from Auth server
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        const { data: { user: freshUser }, error: userErr } = await sb.auth.getUser();
+        if (userErr || !freshUser) {
+          await sb.auth.signOut({ scope: 'local' });
+          showAuthView();
+          return;
+        }
+        if (freshUser.email && session.user?.email !== freshUser.email) {
+          const { data: refreshed } = await sb.auth.refreshSession();
+          currentUser = refreshed?.user || freshUser;
+        } else {
+          currentUser = freshUser;
+        }
+        renderDashboard();
+      } else {
+        showAuthView();
+      }
+    }
+
+    async function requestPasswordReset() {
+      const email = document.getElementById('email').value.trim();
+      if (!email) {
+        document.getElementById('email').focus();
+        return showAlert('Enter your email address above first, then click Forgot password.', 'warning');
+      }
+      const captchaToken = window.turnstile ? turnstile.getResponse() : '';
+      if (!captchaToken) {
+        return setAuthStatus('Please complete the human verification check first.', 'warning');
+      }
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname,
+        captchaToken
+      });
+      if (window.turnstile) turnstile.reset();
+      if (error) return showAlert(error.message, 'error');
+      showAlert(`Password reset link sent to ${email}! Check your inbox (and spam folder).`);
+    }
+
+    async function completePasswordReset() {
+      const pw = document.getElementById('recovery-password').value;
+      const pwConfirm = document.getElementById('recovery-password-confirm').value;
+      if (pw.length < 6) return showAlert('Password must be at least 6 characters.', 'error');
+      if (pw !== pwConfirm) return showAlert('Passwords do not match.', 'error');
+
+      const { data, error } = await sb.auth.updateUser({ password: pw });
+      if (error) return showAlert(error.message, 'error');
+
+      isRecoveryMode = false;
+      currentUser = data.user;
+      document.getElementById('reset-password-section').classList.add('hidden');
+      window.history.replaceState({}, '', window.location.pathname);
+      showAlert('Password updated! Welcome back.');
+      renderDashboard();
+    }
+
+    function openTermsModal() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if (!email || !password) return showAlert('Please enter email and password first.', 'error');
+
+      const captchaToken = window.turnstile ? turnstile.getResponse() : '';
+      if (!captchaToken) {
+        return showAlert('Please complete the human verification check first.', 'warning');
+      }
+
+      document.getElementById('agree-terms').checked = false;
+      document.getElementById('confirm-signup-btn').disabled = true;
+      document.getElementById('terms-modal').classList.remove('hidden');
+    }
+
+    function closeTermsModal() {
+      document.getElementById('terms-modal').classList.add('hidden');
+    }
+
+    function confirmTermsAndSignup() {
+      closeTermsModal();
+      handleAuth('signup');
+    }
+
+    async function handleAuth(mode) {
+      const pwHint = document.getElementById('pwHint');
+      if (pwHint) {
+        pwHint.style.display = mode === 'signup' ? 'block' : 'none';
+        pwHint.style.color = 'rgba(226,232,240,0.85)';
+      }
+      const authStatus = document.getElementById('auth-status');
+      const setAuthStatus = (msg, type = 'error') => {
+        if (authStatus) {
+          authStatus.style.color = type === 'error' ? '#fca5a5' : (type === 'warning' ? '#fde047' : '#86efac');
+          authStatus.textContent = msg;
+        }
+        showAlert(msg, type);
+      };
+      if (authStatus) authStatus.textContent = '';
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if (!email || !password) return setAuthStatus('Please enter email and password.', 'error');
+
+      if (mode === 'signup') {
+        const agreed = document.getElementById('agree-terms')?.checked;
+        if (!agreed) {
+          return showAlert('Please check the box agreeing to the Terms of Use and Privacy Policy to create an account.', 'warning');
+        }
+      }
+
+      const captchaToken = window.turnstile ? turnstile.getResponse() : '';
+      if (!captchaToken) {
+        return showAlert('Please complete the human verification check first.', 'warning');
+      }
+
+      const guardUrl = `${SUPABASE_URL}/functions/v1/login-guard`;
+      if (mode === 'signin') {
+        try {
+          const checkRes = await fetch(guardUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY },
+            body: JSON.stringify({ action: 'check', email })
+          });
+          if (checkRes.status === 429) {
+            const guardData = await checkRes.json().catch(() => ({}));
+            if (window.turnstile) turnstile.reset();
+            const waitSec = guardData.retryAfterSec || 900;
+            return setAuthStatus(`Too many failed sign-in attempts. Try again in ${waitSec}s.`, 'warning');
+          }
+        } catch (e) {
+          console.warn('login-guard check skipped:', e);
+        }
+      }
+
+      const res = mode === 'signup'
+        ? await sb.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin + window.location.pathname,
+            data: { terms_accepted_at: new Date().toISOString() },
+            captchaToken
+          }
+        })
+        : await sb.auth.signInWithPassword({
+          email,
+          password,
+          options: { captchaToken }
+        });
+
+      if (window.turnstile) turnstile.reset();
+      if (res.error) {
+        if (mode === 'signin') {
+          try {
+            const failRes = await fetch(guardUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY },
+              body: JSON.stringify({ action: 'record_failure', email })
+            });
+            const failData = await failRes.json().catch(() => ({}));
+            if (failData.locked) {
+              const waitSec = failData.retryAfterSec || 900;
+              return setAuthStatus(`Too many failed sign-in attempts. Try again in ${waitSec}s.`, 'warning');
+            }
+          } catch (e) {
+            console.warn('login-guard record_failure skipped:', e);
+          }
+        }
+        const rawMsg = res.error.message || 'Authentication failed.';
+        if (/weak password|at least one character of each|should be at least 8/i.test(rawMsg)) {
+          if (pwHint) {
+            pwHint.style.display = 'block';
+            pwHint.style.color = '#f87171';
+          }
+          return setAuthStatus('', 'error');
+        }
+        return setAuthStatus(rawMsg, 'error');
+      }
+
+      if (mode === 'signin') {
+        fetch(guardUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY },
+          body: JSON.stringify({ action: 'record_success', email })
+        }).catch(() => {});
+      }
+      if (mode === 'signup' && !res.data.session) {
+        if (res.data?.user?.identities?.length === 0) {
+          return setAuthStatus('An account with this email already exists. Please click Sign In or Forgot password.', 'warning');
+        }
+        return setAuthStatus('Account created! Check your email to confirm your address before signing in.', 'success');
+      }
+      currentUser = res.data.user;
+      renderDashboard();
+    }
+
+    async function checkVerificationStatus() {
+      const { data: { user }, error } = await sb.auth.getUser();
+      if (error) return showAlert(error.message, 'error');
+      currentUser = user;
+      if (currentUser?.email_confirmed_at) {
+        renderDashboard();
+      } else {
+        showAlert('Email is not confirmed yet. Please click the verification link in your inbox.', 'warning');
+      }
+    }
+
+    async function resendVerification() {
+      const { error } = await sb.auth.resend({ type: 'signup', email: currentUser.email });
+      if (error) return showAlert(error.message, 'error');
+      showAlert('Verification email resent!');
+    }
+
+    async function signOut() {
+      await sb.auth.signOut();
+      currentUser = null;
+      currentRestaurant = null;
+      selectedRestaurantId = null;
+      if (window.turnstile) turnstile.reset();
+      init();
+    }
+
+    async function renderDashboard() {
+      document.getElementById('auth-section').classList.add('hidden');
+      document.getElementById('reset-password-section').classList.add('hidden');
+      document.getElementById('nav-actions').classList.remove('hidden');
+      setTextById('user-email-label', currentUser.email);
+
+      if (!currentUser.email_confirmed_at) {
+        document.getElementById('dashboard-section').classList.add('hidden');
+        document.getElementById('verify-email-section').classList.remove('hidden');
+        setTextById('unverified-email', currentUser.email);
+        return;
+      }
+
+      document.getElementById('verify-email-section').classList.add('hidden');
+      document.getElementById('dashboard-section').classList.remove('hidden');
+
+      const { data: ownedList, error } = await sb
+        .from('restaurants')
+        .select('*')
+        .eq('owner_id', currentUser.id)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (error) {
+        console.error('Error loading owned restaurant:', error);
+        showAlert(error.message, 'error');
+      }
+      const owned = ownedList?.[0] || null;
+
+      if (owned) {
+        if (sessionStorage.getItem('farestir_pending_claim') === '1') {
+          sessionStorage.removeItem('farestir_pending_claim');
+          await sb.auth.signOut({ scope: 'local' });
+          currentUser = null;
+          currentRestaurant = null;
+          selectedRestaurantId = null;
+          showAuthView();
+          return showAlert('Ownership Approved! Your restaurant claim has been verified. Please sign in again to access your merchant workspace.');
+        }
+
+        currentRestaurant = owned;
+        document.getElementById('pending-claim-card').classList.add('hidden');
+        document.getElementById('claim-card').classList.add('hidden');
+        document.getElementById('restaurant-workspace').classList.remove('hidden');
+        populateRestaurantForm();
+        loadSpecials();
+      } else {
+        currentRestaurant = null;
+        selectedRestaurantId = null;
+        document.getElementById('restaurant-workspace').classList.add('hidden');
+
+        const { data: existingReq } = await sb
+          .from('claim_requests')
+          .select('id, status, restaurants(name)')
+          .eq('user_id', currentUser.id)
+          .in('status', ['pending', 'rejected'])
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (existingReq) {
+          if (existingReq.status === 'pending') {
+            sessionStorage.setItem('farestir_pending_claim', '1');
+            startPendingApprovalWatcher();
+          }
+          document.getElementById('claim-card').classList.add('hidden');
+          const card = document.getElementById('pending-claim-card');
+          setTextById('pending-claim-rest-name', existingReq.restaurants?.name || 'your restaurant');
+          setTextById('pending-claim-email', currentUser.email || '');
+          if (existingReq.status === 'rejected') {
+            if (card?.querySelector('h2')) card.querySelector('h2').textContent = 'Ownership Verification Declined';
+            const badge = card.querySelector('.badge');
+            if (badge) {
+              badge.textContent = 'Declined';
+              badge.style.background = '#fee2e2';
+              badge.style.color = '#991b1b';
+            }
+            const paragraphs = card.querySelectorAll('p');
+            paragraphs[0].innerHTML = `Your verification request for <strong>${existingReq.restaurants?.name || 'this restaurant'}</strong> was declined. This account is not eligible to submit additional restaurant claims. If you believe this is an error, contact <a href="mailto:information@farestir.com">information@farestir.com</a>.`;
+            if (paragraphs[1]) paragraphs[1].classList.add('hidden');
+          }
+          card.classList.remove('hidden');
+        } else {
+          document.getElementById('pending-claim-card').classList.add('hidden');
+          document.getElementById('claim-card').classList.remove('hidden');
+          loadUnclaimedRestaurants();
+        }
+      }
+    }
+
+    async function loadUnclaimedRestaurants() {
+      const { data, error } = await sb
+        .from('restaurants')
+        .select('id, name, address, city, state')
+        .is('owner_id', null)
+        .order('name');
+
+      if (error) return showAlert(error.message, 'error');
+      unclaimedList = data || [];
+      renderRestaurantOptions(unclaimedList);
+    }
+
+    function filterRestaurants() {
+      const q = document.getElementById('restaurant-search').value.trim().toLowerCase();
+      const filtered = !q
+        ? unclaimedList
+        : unclaimedList.filter(r =>
+          (r.name || '').toLowerCase().includes(q) ||
+          (r.address || '').toLowerCase().includes(q) ||
+          (r.city || '').toLowerCase().includes(q)
+        );
+      if (selectedRestaurantId && !filtered.some(r => r.id === selectedRestaurantId)) {
+        selectedRestaurantId = null;
+        updateCheckoutButton();
+      }
+      renderRestaurantOptions(filtered);
+    }
+
+    function renderRestaurantOptions(list) {
+      const container = document.getElementById('restaurant-list');
+      const countLabel = document.getElementById('list-count-label');
+
+      if (!list.length) {
+        container.innerHTML = '<div style="padding:1rem; color:var(--muted);">No matching unclaimed restaurants found.</div>';
+        countLabel.textContent = '0 restaurants shown';
+        return;
+      }
+
+      const visibleNow = Math.min(3, list.length);
+      countLabel.textContent = `Showing ${visibleNow} of ${list.length} available restaurants`;
+
+      container.innerHTML = list.map(r => {
+        const isSelected = r.id === selectedRestaurantId;
+        return `
+        <div class="restaurant-option ${isSelected ? 'selected' : ''}" onclick="selectSingleRestaurant('${r.id}')">
+          <input type="radio" name="selected-restaurant" value="${r.id}" ${isSelected ? 'checked' : ''} />
+          <div>
+            <strong>${r.name}</strong>
+            <div style="font-size:0.85rem; color:var(--muted);">
+              ${[r.address, r.city, r.state].filter(Boolean).join(', ')}
+            </div>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function selectSingleRestaurant(restId) {
+      selectedRestaurantId = restId;
+      const match = unclaimedList.find(r => r.id === restId);
+      filterRestaurants();
+      updateCheckoutButton(match ? match.name : '');
+    }
+
+    function updateCheckoutButton(restName = '') {
+      const btn = document.getElementById('checkout-btn');
+      if (selectedRestaurantId) {
+        btn.disabled = false;
+        if (BILLING_ENABLED) {
+          btn.textContent = restName
+            ? `Continue to Subscription for ${restName}`
+            : 'Continue to Subscription';
+        } else {
+          btn.textContent = restName
+            ? `Claim ${restName}`
+            : 'Claim Selected Restaurant';
+        }
+      } else {
+        btn.disabled = true;
+        btn.textContent = 'Select a Restaurant to Continue';
+      }
+    }
+
+    async function claimRestaurantFree() {
+      if (!selectedRestaurantId || !currentUser) return;
+      const termsBox = document.getElementById('claimTermsCheckbox');
+      if (!termsBox || !termsBox.checked) {
+        showAlert('Please confirm that you are authorized to manage this restaurant and accept responsibility for the listing content.', 'error');
+        return;
+      }
+      const btn = document.getElementById('checkout-btn');
+      btn.disabled = true;
+      btn.textContent = 'Claiming Restaurant...';
+
+      try {
+        const { data: target, error: fetchErr } = await sb
+          .from('restaurants')
+          .select('id, name, website')
+          .eq('id', selectedRestaurantId)
+          .is('owner_id', null)
+          .single();
+
+        if (fetchErr || !target) {
+          throw new Error('This restaurant is no longer available to claim.');
+        }
+
+        const emailDomain = (currentUser.email || '').split('@')[1]?.toLowerCase() || '';
+        const siteHost = (target.website || '')
+          .toLowerCase()
+          .replace(/^https?:\/\//, '')
+          .replace(/^www\./, '')
+          .split('/')[0];
+        const domainMatches = Boolean(emailDomain && siteHost && (siteHost === emailDomain || siteHost.endsWith('.' + emailDomain)));
+
+        if (domainMatches) {
+          const { error: updateErr } = await sb
+            .from('restaurants')
+            .update({
+              owner_id: currentUser.id,
+              is_verified: true,
+              verification_status: 'verified'
+            })
+            .eq('id', selectedRestaurantId)
+            .is('owner_id', null);
+
+          if (updateErr) throw updateErr;
+          showAlert(`Ownership verified! You now manage ${target.name}.`);
+        } else {
+          const { data: { session } } = await sb.auth.getSession();
+          if (!session?.access_token) {
+            throw new Error('Your session expired. Please sign out and sign back in.');
+          }
+          const fnRes = await fetch(`${SUPABASE_URL}/functions/v1/approve-claim`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${session.access_token}`
+            },
+            body: JSON.stringify({
+              restaurant_id: selectedRestaurantId,
+              terms_accepted: true,
+              terms_accepted_at: new Date().toISOString()
+            })
+          });
+          const fnData = await fnRes.json().catch(() => ({}));
+          if (!fnRes.ok) {
+            throw new Error(fnData.error || 'Unable to submit verification request.');
+          }
+          showAlert(`Verification request submitted for ${target.name}. Our team has been notified and the listing remains protected until approved.`);
+        }
+        await renderDashboard();
+      } catch (err) {
+        btn.disabled = false;
+        updateCheckoutButton();
+        showAlert(err.message || 'Unable to claim restaurant.', 'error');
+      }
+    }
+
+    async function startCheckout() {
+      if (!BILLING_ENABLED) {
+        return claimRestaurantFree();
+      }
+      if (!selectedRestaurantId) return;
+      const btn = document.getElementById('checkout-btn');
+      btn.disabled = true;
+      btn.textContent = 'Redirecting to Stripe Checkout...';
+
+      try {
+      const termsBox = document.getElementById('claimTermsCheckbox');
+      if (!termsBox || !termsBox.checked) {
+        showAlert('Please confirm that you are authorized to manage this restaurant and accept responsibility for the listing content.', 'error');
+        return;
+      }
+
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session?.access_token) {
+          throw new Error('Your session expired. Please sign out and sign back in.');
+        }
+
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/create-checkout-session`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`
+          },
+          body: JSON.stringify({
+            restaurant_id: selectedRestaurantId,
+            return_url: window.location.origin + window.location.pathname
+          })
+        });
+
+        const rawText = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error(`Server returned non-JSON response (HTTP ${res.status}): ${rawText.slice(0, 140)}`);
+        }
+        if (!res.ok || !data?.url) {
+          throw new Error(data?.error || data?.message || `Checkout error (${res.status})`);
+        }
+
+        window.location.href = data.url;
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Continue to Subscription';
+        showAlert(err.message || 'Unable to start checkout.', 'error');
+      }
+    }
+
+    const DAYS_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+    function renderHoursEditor(rawHours) {
+      const container = document.getElementById('hours-editor');
+      if (!container) return;
+      const byDay = {};
+      if (rawHours) {
+        rawHours
+          .replace(/ \| /g, '\n')
+          .replace(/; /g, '\n')
+          .split(/\r?\n/)
+          .map(s => s.trim())
+          .filter(Boolean)
+          .forEach(line => {
+            const idx = line.indexOf(':');
+            if (idx > 0) {
+              const day = line.slice(0, idx).trim();
+              const val = line.slice(idx + 1).trim();
+              const matched = DAYS_ORDER.find(d => d.toLowerCase() === day.toLowerCase());
+              if (matched) byDay[matched] = val;
+            }
+          });
+      }
+      const parseClockToken = (token, fallbackMeridiem = '') => {
+        const clean = (token || '').trim();
+        const m = clean.match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+        if (!m) return '';
+        let hour = parseInt(m[1], 10);
+        const minute = m[2] || '00';
+        const mer = (m[3] || fallbackMeridiem || '').toUpperCase();
+        if (mer === 'PM' && hour < 12) hour += 12;
+        if (mer === 'AM' && hour === 12) hour = 0;
+        if (hour < 0 || hour > 23) return '';
+        return `${String(hour).padStart(2, '0')}:${minute}`;
+      };
+
+      const splitHoursRange = (raw) => {
+        if (!raw) return { open: '', close: '' };
+        const parts = raw.split(/\s*[–—-]\s*/);
+        if (parts.length < 2) return { open: '', close: '' };
+        const endMer = (parts[1].match(/(AM|PM)\s*$/i) || [])[1] || '';
+        const startMer = (parts[0].match(/(AM|PM)\s*$/i) || [])[1] || endMer;
+        return {
+          open: parseClockToken(parts[0], startMer),
+          close: parseClockToken(parts[1], endMer)
+        };
+      };
+
+      const formatTime12h = (hhmm) => {
+        if (!hhmm || !/^\d{2}:\d{2}$/.test(hhmm)) return '';
+        const [hStr, mStr] = hhmm.split(':');
+        let hour = parseInt(hStr, 10);
+        const minute = mStr;
+        const mer = hour >= 12 ? 'PM' : 'AM';
+        hour = hour % 12;
+        if (hour === 0) hour = 12;
+        return `${hour}:${minute} ${mer}`;
+      };
+
+      window.__formatHoursRange = (openVal, closeVal) => {
+        const openFmt = formatTime12h((openVal || '').trim());
+        const closeFmt = formatTime12h((closeVal || '').trim());
+        if (!openFmt && !closeFmt) return '';
+        if (!openFmt || !closeFmt) return '__INCOMPLETE__';
+        return `${openFmt}–${closeFmt}`;
+      };
+
+      container.innerHTML = DAYS_ORDER.map(day => {
+        const val = byDay[day] || '';
+        const isClosed = /^closed$/i.test(val);
+        const { open, close } = isClosed ? { open: '', close: '' } : splitHoursRange(val);
+        const disAttr = isClosed ? 'disabled' : '';
+        return `
+          <div class="hours-day-row" style="display:grid; grid-template-columns: 86px minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items:center; gap:0.4rem;">
+            <span class="hours-day-label" data-short="${day.slice(0, 3)}" style="font-size:0.85rem; font-weight:600;">${day}</span>
+            <input type="time" id="hours-open-${day}" value="${open}" aria-label="${day} open time" ${disAttr} style="margin:0; padding:0.38rem 0.45rem; font-size:0.82rem; min-width:0;" />
+            <span class="hours-sep" style="font-size:0.78rem; color:var(--muted);">to</span>
+            <input type="time" id="hours-close-${day}" value="${close}" aria-label="${day} close time" ${disAttr} style="margin:0; padding:0.38rem 0.45rem; font-size:0.82rem; min-width:0;" />
+            <label class="hours-closed-label" style="display:flex; align-items:center; gap:0.25rem; margin:0; font-size:0.8rem; font-weight:500; cursor:pointer; white-space:nowrap;">
+              <input type="checkbox" id="closed-${day}" ${isClosed ? 'checked' : ''} onchange="toggleDayClosed('${day}')" style="width:auto; margin:0;" />
+              Closed
+            </label>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleDayClosed(day) {
+      const cb = document.getElementById(`closed-${day}`);
+      const openInp = document.getElementById(`hours-open-${day}`);
+      const closeInp = document.getElementById(`hours-close-${day}`);
+      if (!cb || !openInp || !closeInp) return;
+      openInp.disabled = cb.checked;
+      closeInp.disabled = cb.checked;
+      if (cb.checked) {
+        openInp.value = '';
+        closeInp.value = '';
+      }
+    }
+
+    function copyMondayHours() {
+      const monClosed = !!document.getElementById('closed-Monday')?.checked;
+      const monOpen = document.getElementById('hours-open-Monday')?.value || '';
+      const monClose = document.getElementById('hours-close-Monday')?.value || '';
+      ['Tuesday', 'Wednesday', 'Thursday', 'Friday'].forEach(day => {
+        const cb = document.getElementById(`closed-${day}`);
+        const openInp = document.getElementById(`hours-open-${day}`);
+        const closeInp = document.getElementById(`hours-close-${day}`);
+        if (!cb || !openInp || !closeInp) return;
+        cb.checked = monClosed;
+        openInp.disabled = monClosed;
+        closeInp.disabled = monClosed;
+        openInp.value = monClosed ? '' : monOpen;
+        closeInp.value = monClosed ? '' : monClose;
+      });
+    }
+
+    function collectHoursFromEditor() {
+      const lines = [];
+      for (const day of DAYS_ORDER) {
+        const cb = document.getElementById(`closed-${day}`);
+        const openInp = document.getElementById(`hours-open-${day}`);
+        const closeInp = document.getElementById(`hours-close-${day}`);
+        if (!cb || !openInp || !closeInp) continue;
+        if (cb.checked) {
+          lines.push(`${day}: Closed`);
+        } else {
+          const formatted = window.__formatHoursRange(openInp.value, closeInp.value);
+          if (formatted === '__INCOMPLETE__') {
+            throw new Error(`Please select both an open and close time for ${day} (or check Closed).`);
+          }
+          if (formatted) lines.push(`${day}: ${formatted}`);
+        }
+      }
+      return lines.length ? lines.join('\n') : null;
+    }
+
+    function populateRestaurantForm() {
+      setTextById('rest-name', currentRestaurant.name);
+      setTextById('rest-address', `${currentRestaurant.address || ''}, ${currentRestaurant.city || ''} ${currentRestaurant.state || ''}`);
+      document.getElementById('rest-phone').value = currentRestaurant.phone || '';
+      document.getElementById('rest-website').value = currentRestaurant.website || currentRestaurant.website_url || '';
+      setAmenitySelection(currentRestaurant);
+      setOwnerIdentitySelection(currentRestaurant.owner_identities);
+      document.getElementById('rest-price-tier').value = currentRestaurant.price_tier_text || '';
+      document.getElementById('rest-business-status').value = currentRestaurant.business_status || '';
+      document.getElementById('rest-reopening-date').value = currentRestaurant.reopening_date || '';
+      document.getElementById('rest-business-email').value = currentRestaurant.business_email || '';
+      document.getElementById('rest-order-url').value = currentRestaurant.order_url || '';
+      document.getElementById('rest-gift-card-url').value = currentRestaurant.gift_card_url || '';
+      document.getElementById('rest-facebook-url').value = currentRestaurant.facebook_url || '';
+      document.getElementById('rest-instagram-url').value = currentRestaurant.instagram_url || '';
+      setMetaChipGroup('rest-dietary-options', META_CHIP_OPTIONS.dietary, currentRestaurant.dietary_options);
+      setMetaChipGroup('rest-service-seating', META_CHIP_OPTIONS.seating, currentRestaurant.service_seating);
+      setMetaChipGroup('rest-drinks-parking', META_CHIP_OPTIONS.drinksParking, currentRestaurant.drinks_parking);
+      document.getElementById('rest-menu').value = currentRestaurant.menu_url || '';
+      document.getElementById('rest-specials').value = currentRestaurant.specials_url || '';
+      document.getElementById('rest-res').value = currentRestaurant.reservation_url || '';
+      document.getElementById('rest-cuisine').value = currentRestaurant.cuisine || '';
+      renderHoursEditor(currentRestaurant.hours || '');
+
+      const badge = document.getElementById('verification-badge');
+      const banner = document.getElementById('pending-review-banner');
+      if (currentRestaurant.verification_status === 'pending_review') {
+        badge.className = 'badge pending';
+        badge.textContent = 'Pending Verification';
+        banner.classList.remove('hidden');
+      } else {
+        badge.className = 'badge live';
+        badge.textContent = 'Verified Merchant';
+        banner.classList.add('hidden');
+      }
+    }
+
+    const BLOCKED_DOMAINS = new Set([
+      'pornhub.com', 'xvideos.com', 'xnxx.com', 'xhamster.com',
+      'onlyfans.com', 'chaturbate.com', 'redtube.com', 'youporn.com',
+      'bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly'
+    ]);
+
+    function sanitizePortalUrl(raw, label) {
+      const trimmed = (raw || '').trim();
+      if (!trimmed) return null;
+
+      const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+      let parsed;
+      try {
+        parsed = new URL(withScheme);
+      } catch {
+        throw new Error(`${label}: Enter a valid URL (e.g., https://yourrestaurant.com).`);
+      }
+
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        throw new Error(`${label}: URL must start with https:// or http://.`);
+      }
+
+      const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+      if (
+        !host.includes('.') ||
+        host === 'localhost' ||
+        /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host) ||
+        /(^|\.)example\.(com|org|net)$/i.test(host)
+      ) {
+        throw new Error(`${label}: Enter a valid public domain name (placeholder example domains are not allowed).`);
+      }
+
+      if (/\.(xxx|porn|adult|sex)$/i.test(host)) {
+        throw new Error(`${label}: This domain extension is not permitted on FareStir.`);
+      }
+
+      for (const blocked of BLOCKED_DOMAINS) {
+        if (host === blocked || host.endsWith('.' + blocked)) {
+          throw new Error(`${label}: This website domain is not permitted on FareStir.`);
+        }
+      }
+
+      return parsed.href;
+    }
+
+    function attachLiveUrlValidation() {
+      const fields = [
+        { id: 'rest-website', label: 'Website URL' },
+        { id: 'rest-menu', label: 'Direct Menu URL' },
+        { id: 'rest-specials', label: 'Specials Page URL' },
+        { id: 'rest-res', label: 'Reservation URL' }
+      ];
+
+      fields.forEach(({ id, label }) => {
+        const input = document.getElementById(id);
+        if (!input || input.dataset.liveValidated) return;
+        input.dataset.liveValidated = 'true';
+
+        const hint = document.createElement('div');
+        hint.style.cssText = 'color:#dc2626; font-size:0.78rem; margin-top:4px; display:none;';
+        input.insertAdjacentElement('afterend', hint);
+
+        const validateField = (normalizeOnBlur) => {
+          const val = input.value.trim();
+          if (!val) {
+            input.style.borderColor = '';
+            hint.style.display = 'none';
+            return;
+          }
+          try {
+            const cleanUrl = sanitizePortalUrl(val, label);
+            input.style.borderColor = '#16a34a';
+            hint.style.display = 'none';
+            if (normalizeOnBlur && cleanUrl) input.value = cleanUrl;
+          } catch (err) {
+            input.style.borderColor = '#dc2626';
+            hint.textContent = err.message;
+            hint.style.display = 'block';
+          }
+        };
+
+        input.addEventListener('input', () => validateField(false));
+        input.addEventListener('blur', () => validateField(true));
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', attachLiveUrlValidation);
+
+    function normalizeComparableUrl(raw) {
+      if (!raw) return '';
+      return raw.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '');
+    }
+
+    let restaurantSaveTimer = null;
+    function showRestaurantSaveStatus(msg, type = 'success') {
+      const box = document.getElementById('restaurant-save-status');
+      if (!box) return showAlert(msg, type);
+      box.textContent = msg;
+      box.className = `status ${type}`;
+      box.classList.remove('hidden');
+      if (restaurantSaveTimer) clearTimeout(restaurantSaveTimer);
+      restaurantSaveTimer = setTimeout(() => box.classList.add('hidden'), 6000);
+    }
+
+    function setAmenitySelection(rest) {
+      const map = {
+        has_patio: Boolean(rest && rest.has_patio),
+        has_live_music: Boolean(rest && rest.has_live_music),
+        is_dog_friendly: Boolean(rest && rest.is_dog_friendly),
+        is_seasonal: Boolean(rest && rest.is_seasonal),
+      };
+      document.querySelectorAll('#rest-amenities .amenity-chip').forEach(btn => {
+        const active = Boolean(map[btn.dataset.field]);
+        btn.dataset.selected = active ? 'true' : 'false';
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.style.background = active ? '#1d4ed8' : '#fff';
+        btn.style.color = active ? '#fff' : '#1e293b';
+        btn.style.borderColor = active ? '#1d4ed8' : '#cbd5e1';
+      });
+    }
+    function toggleAmenityChip(btn) {
+      const next = btn.dataset.selected !== 'true';
+      btn.dataset.selected = next ? 'true' : 'false';
+      btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+      btn.style.background = next ? '#1d4ed8' : '#fff';
+      btn.style.color = next ? '#fff' : '#1e293b';
+      btn.style.borderColor = next ? '#1d4ed8' : '#cbd5e1';
+    }
+    const META_CHIP_OPTIONS = {
+      dietary: ['Gluten-Free', 'Vegetarian', 'Vegan', 'Dairy-Free', 'Nut-Free', 'Halal', 'Kosher', 'Keto'],
+      seating: ['Dine-In', 'Takeout', 'Delivery', 'Outdoor Seating', 'Counter Service', 'Walk-Ins Welcome', 'Reservations Recommended', 'Private Dining'],
+      drinksParking: ['Full Bar', 'Beer & Wine', 'Craft Cocktails', 'Non-Alcoholic', 'BYOB', 'Free Lot', 'Street Parking', 'Valet', 'Paid Garage']
+    };
+    function applyMetaChipStyle(btn, active) {
+      btn.dataset.selected = active ? 'true' : 'false';
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.style.background = active ? '#1d4ed8' : '#fff';
+      btn.style.color = active ? '#fff' : '#1e293b';
+      btn.style.borderColor = active ? '#1d4ed8' : '#cbd5e1';
+    }
+    function syncMetaChipInput(inputId) {
+      const container = document.getElementById(inputId + '-chips');
+      const selected = Array.from(container.querySelectorAll('button[data-selected="true"]')).map(b => b.dataset.value);
+      document.getElementById(inputId).value = selected.join(', ');
+    }
+    function setMetaChipGroup(inputId, presets, rawVal) {
+      const existing = Array.isArray(rawVal)
+        ? rawVal.map(s => String(s).trim()).filter(Boolean)
+        : String(rawVal || '').split(',').map(s => s.trim()).filter(Boolean);
+      const existingLower = new Map(existing.map(v => [v.toLowerCase(), v]));
+      const allOptions = [...presets];
+      existing.forEach(v => {
+        if (!allOptions.some(p => p.toLowerCase() === v.toLowerCase())) allOptions.push(v);
+      });
+      const container = document.getElementById(inputId + '-chips');
+      container.innerHTML = '';
+      allOptions.forEach(label => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.value = label;
+        btn.textContent = label;
+        btn.style.cssText = 'display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;';
+        const active = existingLower.has(label.toLowerCase());
+        applyMetaChipStyle(btn, active);
+        btn.onclick = () => {
+          applyMetaChipStyle(btn, btn.dataset.selected !== 'true');
+          syncMetaChipInput(inputId);
+        };
+        container.appendChild(btn);
+      });
+      syncMetaChipInput(inputId);
+    }
+    function selectSpCategoryChip(btn) {
+      document.querySelectorAll('#sp-category-chips .sp-cat-chip').forEach(b => {
+        const active = b === btn;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.style.background = active ? '#1d4ed8' : '#fff';
+        b.style.color = active ? '#fff' : '#1e293b';
+        b.style.borderColor = active ? '#1d4ed8' : '#cbd5e1';
+      });
+      const input = document.getElementById('sp-category');
+      if (input) {
+        input.value = btn.dataset.value;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+    function selectSpDayChip(btn) {
+      const chips = Array.from(document.querySelectorAll('#sp-days-chips .sp-day-chip'));
+      const val = btn.dataset.value;
+      const setChip = (el, active) => {
+        el.setAttribute('aria-pressed', active ? 'true' : 'false');
+        el.style.background = active ? '#1d4ed8' : '#fff';
+        el.style.color = active ? '#fff' : '#1e293b';
+        el.style.borderColor = active ? '#1d4ed8' : '#cbd5e1';
+      };
+
+      if (val === 'Daily') {
+        chips.forEach(c => setChip(c, c === btn));
+      } else {
+        const isCurrentlyActive = btn.getAttribute('aria-pressed') === 'true';
+        setChip(btn, !isCurrentlyActive);
+        const dailyChip = chips.find(c => c.dataset.value === 'Daily');
+        if (dailyChip) setChip(dailyChip, false);
+
+        const activeVals = chips.filter(c => c.getAttribute('aria-pressed') === 'true');
+        if (activeVals.length === 0 && dailyChip) {
+          setChip(dailyChip, true);
+        }
+      }
+
+      const selected = chips
+        .filter(c => c.getAttribute('aria-pressed') === 'true')
+        .map(c => c.dataset.value);
+      const input = document.getElementById('sp-days');
+      if (input) input.value = selected.join(',');
+    }
+    function getAmenitySelection() {
+      const out = { has_patio: false, has_live_music: false, is_dog_friendly: false, is_seasonal: false };
+      document.querySelectorAll('#rest-amenities .amenity-chip').forEach(btn => {
+        if (btn.dataset.field in out) out[btn.dataset.field] = btn.dataset.selected === 'true';
+      });
+      return out;
+    }
+    function setOwnerIdentitySelection(values) {
+      const selected = new Set(Array.isArray(values) ? values : []);
+      document.querySelectorAll('#rest-owner-identities .owner-id-chip').forEach(btn => {
+        const active = selected.has(btn.dataset.value);
+        btn.dataset.selected = active ? 'true' : 'false';
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.style.background = active ? '#1d4ed8' : '#fff';
+        btn.style.color = active ? '#fff' : '#1e293b';
+        btn.style.borderColor = active ? '#1d4ed8' : '#cbd5e1';
+      });
+    }
+    function toggleOwnerIdentityChip(btn) {
+      const next = btn.dataset.selected !== 'true';
+      btn.dataset.selected = next ? 'true' : 'false';
+      btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+      btn.style.background = next ? '#1d4ed8' : '#fff';
+      btn.style.color = next ? '#fff' : '#1e293b';
+      btn.style.borderColor = next ? '#1d4ed8' : '#cbd5e1';
+    }
+    function getOwnerIdentitySelection() {
+      return Array.from(document.querySelectorAll('#rest-owner-identities .owner-id-chip[data-selected="true"]'))
+        .map(btn => btn.dataset.value);
+    }
+
+    async function updateRestaurant() {
+      if (!currentRestaurant) return;
+      const btn = document.getElementById('save-restaurant-btn');
+      let website, menu_url, specials_url, reservation_url;
+      try {
+        website = sanitizePortalUrl(document.getElementById('rest-website').value, 'Website URL');
+        menu_url = sanitizePortalUrl(document.getElementById('rest-menu').value, 'Direct Menu URL');
+        specials_url = sanitizePortalUrl(document.getElementById('rest-specials').value, 'Specials Page URL');
+        reservation_url = sanitizePortalUrl(document.getElementById('rest-res').value, 'Reservation URL');
+      } catch (validationErr) {
+        return showRestaurantSaveStatus(validationErr.message, 'error');
+      }
+
+      const filledUrls = [
+        { label: 'Website URL', norm: normalizeComparableUrl(website) },
+        { label: 'Direct Menu URL', norm: normalizeComparableUrl(menu_url) },
+        { label: 'Specials Page URL', norm: normalizeComparableUrl(specials_url) },
+        { label: 'Reservation URL', norm: normalizeComparableUrl(reservation_url) }
+      ].filter(item => item.norm);
+
+      const seenUrls = new Map();
+      for (const item of filledUrls) {
+        if (seenUrls.has(item.norm)) {
+          return showRestaurantSaveStatus(
+            `${item.label} cannot be the same URL as ${seenUrls.get(item.norm)}. Please enter a direct link to that specific page or leave it blank.`,
+            'error'
+          );
+        }
+        seenUrls.set(item.norm, item.label);
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+      }
+      let hoursVal;
+      try {
+        hoursVal = collectHoursFromEditor();
+      } catch (hoursErr) {
+        return showRestaurantSaveStatus(hoursErr.message, 'error');
+      }
+
+      const phoneVal = document.getElementById('rest-phone').value.trim() || null;
+    function splitCsvList(id) {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      const items = el.value.split(',').map(s => s.trim()).filter(Boolean);
+      return items.length ? items : null;
+    }
+
+      const updates = {
+        phone: phoneVal,
+        website,
+        website_url: website,
+        menu_url,
+        specials_url,
+        reservation_url,
+        cuisine: document.getElementById('rest-cuisine').value || null,
+        price_tier_text: document.getElementById('rest-price-tier').value || null,
+        business_status: document.getElementById('rest-business-status').value || null,
+        reopening_date: document.getElementById('rest-reopening-date').value.trim() || null,
+        business_email: document.getElementById('rest-business-email').value.trim() || null,
+        order_url: document.getElementById('rest-order-url').value.trim() || null,
+        gift_card_url: document.getElementById('rest-gift-card-url').value.trim() || null,
+        facebook_url: document.getElementById('rest-facebook-url').value.trim() || null,
+        instagram_url: document.getElementById('rest-instagram-url').value.trim() || null,
+        dietary_options: splitCsvList('rest-dietary-options'),
+        service_seating: splitCsvList('rest-service-seating'),
+        drinks_parking: splitCsvList('rest-drinks-parking'),
+        hours: hoursVal
+      };
+      Object.assign(updates, getAmenitySelection());
+      const selectedIdentities = getOwnerIdentitySelection();
+      updates.owner_identities = selectedIdentities.length > 0 ? selectedIdentities : null;
+      const { error } = await sb.from('restaurants').update(updates).eq('id', currentRestaurant.id);
+      if (error) {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Save Restaurant Details';
+        }
+        return showRestaurantSaveStatus(error.message, 'error');
+      }
+
+      const { error: specialsSyncErr } = await sb
+        .from('specials')
+        .update({
+          phone_number: phoneVal,
+          website_url: website,
+          specials_url
+        })
+        .eq('restaurant_id', currentRestaurant.id);
+      if (specialsSyncErr) {
+        console.error('Failed to sync restaurant URLs to specials:', specialsSyncErr);
+      }
+
+      Object.assign(currentRestaurant, updates);
+      document.getElementById('rest-website').value = website || '';
+      document.getElementById('rest-menu').value = menu_url || '';
+      document.getElementById('rest-specials').value = specials_url || '';
+      document.getElementById('rest-res').value = reservation_url || '';
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Saved!';
+        setTimeout(() => {
+          btn.textContent = 'Save Restaurant Details';
+        }, 1500);
+      }
+      showRestaurantSaveStatus('Restaurant details saved.');
+    }
+
+    async function loadAnalytics(manual = false) {
+      if (!currentRestaurant) return;
+      const btn = document.getElementById("refresh-analytics-btn");
+      if (manual && btn) { btn.disabled = true; btn.textContent = "Refreshing..."; }
+      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      const eventTypes = [
+        'specials_click',
+        'menu_click',
+        'reserve_click',
+        'website_click',
+        'map_click',
+        'call_click',
+        'coupon_click',
+        'events_click',
+        'happy_hour_click',
+      ];
+      const results = await Promise.all(
+        eventTypes.map((type) =>
+          sb
+            .from('special_events')
+            .select('id', { count: 'exact', head: true })
+            .eq('restaurant_id', currentRestaurant.id)
+            .eq('event_type', type)
+            .gte('created_at', since)
+        )
+      );
+
+      const firstErr = results.find((r) => r.error)?.error;
+      if (firstErr) {
+        if (btn) { btn.disabled = false; btn.textContent = "Refresh Click Count"; }
+        if (manual) showAlert("Analytics error: " + firstErr.message, "error");
+        return;
+      }
+
+      const counts = {};
+      let total = 0;
+      eventTypes.forEach((type, idx) => {
+        const c = results[idx].count || 0;
+        counts[type] = c;
+        total += c;
+      });
+      setTextById('stat-specials', counts.specials_click);
+      setTextById('stat-menu', counts.menu_click);
+      setTextById('stat-reserve', counts.reserve_click);
+      setTextById('stat-website', counts.website_click);
+      setTextById('stat-map', counts.map_click);
+      setTextById('stat-call', counts.call_click);
+      setTextById('stat-coupons', counts.coupon_click);
+      setTextById('stat-events', counts.events_click);
+      setTextById('stat-hh', counts.happy_hour_click);
+      setTextById('stat-total', total);
+      if (btn) {
+        btn.disabled = false;
+        if (manual) {
+          btn.textContent = "Updated!";
+          setTimeout(() => { btn.textContent = "Refresh Click Count"; }, 1200);
+        } else {
+          btn.textContent = "Refresh Click Count";
+        }
+      }
+    }
+
+    async function loadSpecials() {
+      loadAnalytics();
+      const { data, error } = await sb
+        .from('specials')
+        .select('*')
+        .eq('restaurant_id', currentRestaurant.id)
+        .order('created_at', { ascending: false });
+
+      if (error) return showAlert(error.message, 'error');
+      const list = document.getElementById('specials-list');
+      if (!data.length) {
+        list.innerHTML = '<p style="color:var(--muted);">No specials added yet.</p>';
+        return;
+      }
+
+      const isPendingApproval = currentRestaurant.verification_status === 'pending_review';
+      list.innerHTML = data.map(sp => `
+      <div class="special-item">
+        <div>
+          <span class="badge ${sp.is_active ? (isPendingApproval ? 'pending' : 'live') : 'draft'}">
+            ${!sp.is_active ? 'Draft' : (isPendingApproval ? 'Queued (Awaiting Verification)' : 'Published')}
+          </span>
+          <strong style="margin-left:0.4rem;">${sp.title}</strong>
+          ${sp.price ? `<span style="margin-left:0.4rem; color:var(--primary); font-weight:600;">${sp.price}</span>` : ''}
+          <div style="font-size:0.85rem; color:var(--muted); margin:0.25rem 0;">
+            ${sp.category || 'Food'} • ${sp.day_of_week || 'Daily'}
+          </div>
+          <div style="font-size:0.9rem;">${sp.description}</div>
+          ${sp.image_url ? `<img src="${sp.image_url}" alt="${sp.title}" style="max-height:110px;border-radius:8px;margin-top:0.5rem;border:1px solid var(--border);display:block;" />` : ''}
+          ${!sp.image_url && sp.pending_image_url ? `<div style="margin-top:0.5rem;"><span style="display:inline-block;background:#fef3c7;color:#92400e;font-size:0.75rem;font-weight:600;padding:2px 8px;border-radius:6px;margin-bottom:4px;">Photo Pending Admin Approval</span><img src="${sp.pending_image_url}" alt="${sp.title} (Pending)" style="max-height:110px;border-radius:8px;border:1px dashed #f59e0b;display:block;opacity:0.85;" /></div>` : ''}
+        </div>
+        <div class="actions">
+          <button class="danger" onclick="deleteSpecial('${sp.id}')">Delete</button>
+        </div>
+      </div>
+    `).join('');
+    }
+
+    async function createSpecial() {
+      const statusEl = document.getElementById('sp-status');
+      const setSpStatus = (msg, isErr = false) => {
+        if (statusEl) {
+          statusEl.style.color = isErr ? '#dc2626' : '#15803d';
+          statusEl.textContent = msg;
+        }
+      };
+      if (statusEl) statusEl.textContent = '';
+
+      const title = document.getElementById('sp-title').value.trim();
+      const rawAmount = document.getElementById('sp-price-amount').value.trim();
+      const priceNote = document.getElementById('sp-price-note').value.trim();
+      let formattedAmount = '';
+      if (rawAmount !== '') {
+        const num = Number(rawAmount);
+        if (!Number.isFinite(num) || num < 0) {
+          return setSpStatus('Please enter a valid dollar amount.', true);
+        }
+        formattedAmount = Number.isInteger(num) ? `$${num}` : `$${num.toFixed(2)}`;
+      }
+      const price = [formattedAmount, priceNote].filter(Boolean).join(' ');
+      const category = document.getElementById('sp-category').value;
+      const description = document.getElementById('sp-desc').value.trim();
+      const day_of_week = document.getElementById('sp-days').value.trim() || 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday';
+      const imageInput = document.getElementById('sp-image');
+      const imageFile = imageInput && imageInput.files ? imageInput.files[0] : null;
+
+      if (!title) return setSpStatus('Special Title is required.', true);
+
+      const pubBtn = document.getElementById('publish-sp-btn');
+      if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = 'Publishing...'; }
+
+      const disallowImageForCategory = category === 'Events' || category === 'Happy Hour';
+      const effectiveImageFile = disallowImageForCategory ? null : imageFile;
+      if (disallowImageForCategory && imageInput) {
+        imageInput.value = '';
+      }
+
+      let image_url = null;
+      if (effectiveImageFile) {
+        const imageFile = effectiveImageFile;
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+        if (!allowedTypes.includes(imageFile.type) || imageFile.name.toLowerCase().endsWith('.svg')) {
+          if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Special'; }
+          return setSpStatus('Only JPG, PNG, and WebP images are allowed.', true);
+        }
+        if (statusEl) { statusEl.style.color = '#475569'; statusEl.textContent = 'Optimizing image...'; }
+        let uploadBlob, contentType, ext;
+        try {
+          ({ blob: uploadBlob, contentType, ext } = await compressImageIfNeeded(imageFile));
+        } catch (err) {
+          if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Special'; }
+          return setSpStatus(err.message, true);
+        }
+        const filePath = `${currentUser.id}/${Date.now()}.${ext}`;
+        const { error: uploadErr } = await sb.storage
+          .from('specials-flyers')
+          .upload(filePath, uploadBlob, { contentType, upsert: true });
+        if (uploadErr) {
+          if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Special'; }
+          return setSpStatus('Image upload failed: ' + uploadErr.message, true);
+        }
+        const { data: pubData } = sb.storage.from('specials-flyers').getPublicUrl(filePath);
+        image_url = pubData?.publicUrl || null;
+      }
+
+      const { error } = await sb.from('specials').insert({
+        restaurant_id: currentRestaurant.id,
+        owner_user_id: currentUser.id,
+        restaurant_name: currentRestaurant.name,
+        city: currentRestaurant.city,
+        address: currentRestaurant.address,
+        phone_number: currentRestaurant.phone,
+        website_url: currentRestaurant.website,
+        specials_url: currentRestaurant.specials_url,
+        title,
+        price,
+        category,
+        description,
+        day_of_week,
+        image_url: null,
+        pending_image_url: image_url,
+        image_status: image_url ? 'pending' : 'none',
+        is_active: image_url ? false : true
+      });
+
+      if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Special'; }
+      if (error) return showAlert(error.message, 'error');
+      document.getElementById('sp-title').value = '';
+      document.getElementById('sp-price-amount').value = '';
+      document.getElementById('sp-price-note').value = '';
+      document.getElementById('sp-desc').value = '';
+      if (imageInput) imageInput.value = '';
+      const hasPendingPhoto = Boolean(image_url);
+      const isPendingVerification = currentRestaurant.verification_status === 'pending_review';
+      setSpStatus(
+        hasPendingPhoto
+          ? (isPendingVerification
+              ? 'Special & photo saved! The photo is pending admin approval, and the special will go live once verification and photo approval are complete.'
+              : 'Special saved & photo submitted for review! The photo will appear once approved by an admin.')
+          : (isPendingVerification
+              ? 'Special saved! It will go live in the app as soon as your verification is approved.'
+              : 'Special published to FareStir!'),
+        false
+      );
+      const dailyDayChip = document.querySelector('#sp-days-chips .sp-day-chip[data-value="Daily"]');
+      if (dailyDayChip) selectSpDayChip(dailyDayChip);
+      loadSpecials();
+    }
+
+    async function compressImageIfNeeded(file) {
+      if (file.size <= 4.5 * 1024 * 1024 && ['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        return { blob: file, contentType: file.type, ext: file.type === 'image/png' ? 'png' : (file.type === 'image/webp' ? 'webp' : 'jpg') };
+      }
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const maxDim = 1600;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) { height = Math.round(height * maxDim / width); width = maxDim; }
+            else { width = Math.round(width * maxDim / height); height = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          canvas.toBlob((blob) => {
+            if (!blob) return reject(new Error('Could not process image.'));
+            resolve({ blob, contentType: 'image/jpeg', ext: 'jpg' });
+          }, 'image/jpeg', 0.85);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Unsupported image format. Please upload a JPG, PNG, or WebP.')); };
+        img.src = url;
+      });
+    }
+
+      async function hasActiveCouponForRestaurant(restaurantId, excludeId = null) {
+        let query = sb
+          .from('specials')
+          .select('id, title')
+          .eq('restaurant_id', restaurantId)
+          .ilike('category', 'Coupons')
+          .eq('is_active', true);
+
+        if (excludeId) {
+          query = query.neq('id', excludeId);
+        }
+
+        const { data, error } = await query.limit(1);
+        if (error) {
+          console.error('Error checking existing active coupon:', error);
+          return false;
+        }
+        return Array.isArray(data) && data.length > 0;
+      }
+
+      function isDuplicateActiveCouponError(err) {
+        const text = ((err && (err.message || err.details || err.code)) || String(err || '')).toLowerCase();
+        return text.includes('uq_specials_one_active_coupon_per_restaurant') || text.includes('duplicate key');
+      }
+
+    async function createCoupon() {
+      const statusEl = document.getElementById('cp-status');
+      const setCpStatus = (msg, isErr) => {
+        if (statusEl) {
+          statusEl.style.color = isErr ? '#dc2626' : '#15803d';
+          statusEl.textContent = msg;
+        }
+        showAlert(msg, isErr ? 'error' : 'success');
+      };
+
+      const imageInput = document.getElementById('cp-image');
+      const imageFile = imageInput && imageInput.files ? imageInput.files[0] : null;
+
+      if (!imageFile) return setCpStatus('Please select a coupon image first.', true);
+      if (currentRestaurant && currentRestaurant.id) {
+        const alreadyHasCoupon = await hasActiveCouponForRestaurant(currentRestaurant.id);
+        if (alreadyHasCoupon) {
+          return setCpStatus('This restaurant already has a published coupon. Delete the existing coupon before uploading a new one.', true);
+        }
+      }
+
+      const pubBtn = document.getElementById('publish-cp-btn');
+      if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = 'Publishing Coupon...'; }
+      if (statusEl) { statusEl.style.color = '#475569'; statusEl.textContent = 'Optimizing coupon image...'; }
+
+      const allowedCpTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!allowedCpTypes.includes(imageFile.type) || imageFile.name.toLowerCase().endsWith('.svg')) {
+        if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
+        return setCpStatus('Only JPG, PNG, and WebP images are allowed.', true);
+      }
+
+      let uploadBlob, contentType, ext;
+      try {
+        ({ blob: uploadBlob, contentType, ext } = await compressImageIfNeeded(imageFile));
+      } catch (err) {
+        if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
+        return setCpStatus(err.message, true);
+      }
+
+      try {
+        if (statusEl) statusEl.textContent = 'Uploading compressed coupon (' + Math.round(uploadBlob.size / 1024) + ' KB)...';
+        const { data: sessData } = await sb.auth.getSession();
+        if (!sessData?.session) {
+          throw new Error('Your login session expired — please refresh the page and sign in again.');
+        }
+
+        const filePath = `${sessData.session.user.id}/coupon_${Date.now()}.${ext}`;
+        const uploadPromise = sb.storage
+          .from('specials-flyers')
+          .upload(filePath, uploadBlob, { contentType, upsert: true });
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Storage upload timed out after 15s. Check Supabase Storage policies.')), 15000)
+        );
+        const { error: uploadErr } = await Promise.race([uploadPromise, timeoutPromise]);
+        if (uploadErr) throw new Error('Storage error: ' + uploadErr.message);
+
+        if (statusEl) statusEl.textContent = 'Saving coupon to restaurant listing...';
+        const { data: pubData } = sb.storage.from('specials-flyers').getPublicUrl(filePath);
+        const image_url = pubData?.publicUrl || null;
+
+        const { error } = await sb.from('specials').insert({
+          restaurant_id: currentRestaurant.id,
+          owner_user_id: sessData.session.user.id,
+          restaurant_name: currentRestaurant.name,
+          city: currentRestaurant.city,
+          address: currentRestaurant.address,
+          phone_number: currentRestaurant.phone,
+          website_url: currentRestaurant.website,
+          specials_url: currentRestaurant.specials_url,
+          title: `${currentRestaurant.name} Coupon`,
+          price: '',
+          category: 'Coupons',
+          description: 'Show this coupon to your server.',
+          day_of_week: 'Daily',
+          image_url: null,
+          pending_image_url: image_url,
+          image_status: image_url ? 'pending' : 'none',
+          is_active: true
+        });
+        if (error) {
+          if (isDuplicateActiveCouponError(error)) {
+            if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
+            return setCpStatus('This restaurant already has a published coupon. Delete the existing coupon before uploading a new one.', true);
+          }
+          throw new Error('Database error: ' + error.message);
+        }
+
+        if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
+        if (imageInput) imageInput.value = '';
+        setCpStatus('Coupon photo submitted! It will appear in the app once approved by an admin.', false);
+        loadSpecials();
+      } catch (err) {
+        if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
+        setCpStatus(err.message || 'Unexpected upload error.', true);
+      }
+    }
+
+    async function togglePublish(id, newState) {
+      if (newState && currentRestaurant && currentRestaurant.id) {
+        const existingSpecial = (typeof specialsList !== 'undefined' && Array.isArray(specialsList))
+          ? specialsList.find((item) => String(item.id) === String(id))
+          : null;
+        if (existingSpecial && String(existingSpecial.category || '').toLowerCase() === 'coupons') {
+          const alreadyHasCoupon = await hasActiveCouponForRestaurant(currentRestaurant.id, id);
+          if (alreadyHasCoupon) {
+            return showAlert('This restaurant already has a published coupon. Delete the existing coupon before publishing another one.', 'error');
+          }
+        }
+      }
+      const { error } = await sb.from('specials').update({ is_active: newState }).eq('id', id);
+      if (error) {
+        if (isDuplicateActiveCouponError(error)) {
+          return showAlert('This restaurant already has a published coupon. Delete the existing coupon before publishing another one.', 'error');
+        }
+        return showAlert(error.message, 'error');
+      }
+      loadSpecials();
+    }
+
+    function extractSpecialsFlyerPath(url) {
+      if (!url || typeof url !== 'string') return null;
+      const marker = '/object/public/specials-flyers/';
+      const idx = url.indexOf(marker);
+      if (idx === -1) return null;
+      return decodeURIComponent(url.slice(idx + marker.length).split('?')[0]);
+    }
+
+    async function deleteSpecial(id) {
+      if (!confirm('Delete this special permanently?')) return;
+      const targetRow = (typeof specialsList !== 'undefined' && Array.isArray(specialsList))
+        ? specialsList.find((item) => String(item.id) === String(id))
+        : null;
+
+      const pathsToRemove = [];
+      if (targetRow) {
+        for (const u of [targetRow.image_url, targetRow.pending_image_url]) {
+          const storagePath = extractSpecialsFlyerPath(u);
+          if (storagePath && !pathsToRemove.includes(storagePath)) {
+            pathsToRemove.push(storagePath);
+          }
+        }
+      }
+
+      if (pathsToRemove.length > 0) {
+        const { error: rmErr } = await sb.storage.from('specials-flyers').remove(pathsToRemove);
+        if (rmErr) {
+          console.error('Failed to remove coupon/special image from storage:', rmErr);
+        }
+      }
+
+      const { error } = await sb.from('specials').delete().eq('id', id);
+      if (error) return showAlert(error.message, 'error');
+      showAlert('Special deleted.');
+      loadSpecials();
+    }
+
+    function setInlineAccountStatus(id, msg, type = 'success') {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.style.color = type === 'error' ? '#dc2626' : '#16a34a';
+      el.textContent = msg;
+    }
+
+    async function updatePassword() {
+      const password = document.getElementById('new-password').value;
+      setInlineAccountStatus('password-status', '');
+      if (password.length < 6) {
+        return setInlineAccountStatus('password-status', 'Password must be at least 6 characters.', 'error');
+      }
+      const { error } = await sb.auth.updateUser({ password });
+      if (error) return setInlineAccountStatus('password-status', error.message, 'error');
+      document.getElementById('new-password').value = '';
+      setInlineAccountStatus('password-status', 'Password updated successfully.');
+    }
+
+    async function updateEmail() {
+      const email = document.getElementById('new-email').value.trim();
+      setInlineAccountStatus('email-status', '');
+      if (!email) {
+        return setInlineAccountStatus('email-status', 'Please enter a new email address.', 'error');
+      }
+      const { error } = await sb.auth.updateUser({ email });
+      if (error) return setInlineAccountStatus('email-status', error.message, 'error');
+      setInlineAccountStatus('email-status', 'Confirmation link sent to ' + email + '. Check your inbox to complete the change.');
+    }
+
+
+
+    // Auto-detect claim approval while merchant sits on Ownership Verification Pending screen
+    let pendingPollTimer = null;
+    function startPendingApprovalWatcher() {
+      if (pendingPollTimer) return;
+      pendingPollTimer = setInterval(async () => {
+        if (sessionStorage.getItem('farestir_pending_claim') !== '1' || !currentUser) {
+          clearInterval(pendingPollTimer);
+          pendingPollTimer = null;
+          return;
+        }
+        const { data } = await sb
+          .from('restaurants')
+          .select('id')
+          .eq('owner_id', currentUser.id)
+          .maybeSingle();
+        if (data) {
+          clearInterval(pendingPollTimer);
+          pendingPollTimer = null;
+          renderDashboard();
+        }
+      }, 10000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && sessionStorage.getItem('farestir_pending_claim') === '1' && currentUser) {
+        renderDashboard();
+      }
+    });
+
+    init();
+  
+    (function setupSpecialImageCategoryToggle() {
+      const catEl = document.getElementById('sp-category');
+      const fieldEl = document.getElementById('sp-image-field');
+      const inputEl = document.getElementById('sp-image');
+      if (!catEl || !fieldEl) return;
+      function syncImageField() {
+        const hidden = catEl.value === 'Events' || catEl.value === 'Happy Hour';
+        fieldEl.classList.toggle('hidden', hidden);
+        fieldEl.style.display = hidden ? 'none' : '';
+        if (hidden && inputEl) inputEl.value = '';
+      }
+      catEl.addEventListener('change', syncImageField);
+      syncImageField();
+    })();
+</script>
+
+  <!-- TERMS & PRIVACY POPUP MODAL -->
+  <div id="terms-modal" class="hidden"
+    style="position:fixed; inset:0; background:rgba(15,23,42,0.72); display:flex; align-items:center; justify-content:center; z-index:9999; padding:1rem;">
+    <div
+      style="background:linear-gradient(145deg, #182b49 0%, #101e36 100%); color:#ffffff; border:2px solid #e69d35; border-radius:12px; max-width:440px; width:100%; padding:1.75rem; box-shadow:0 20px 35px rgba(0,0,0,0.35);">
+      <h3 style="margin:0 0 0.5rem; color:#ffffff;">Terms of Use & Privacy Policy</h3>
+      <p style="color:#e2e8f0; font-size:0.9rem; line-height:1.5; margin:0 0 1rem;">
+        Before creating your FareStir Merchant account, please review and accept our
+        <a href="terms.html" target="_blank" style="color:#e69d35;">Terms of Use</a> and
+        <a href="privacy.html" target="_blank" style="color:#e69d35;">Privacy Policy</a>.
+      </p>
+      <label
+        style="display:flex; align-items:flex-start; gap:0.55rem; font-size:0.88rem; font-weight:400; color:#f8fafc; margin-bottom:1.25rem; cursor:pointer;">
+        <input type="checkbox" id="agree-terms"
+          style="width:auto; margin-top:0.2rem; accent-color:#e69d35; transform:scale(1.15);"
+          onchange="document.getElementById('confirm-signup-btn').disabled = !this.checked;" />
+        <span>I have read and agree to the Terms of Use and Privacy Policy.</span>
+      </label>
+      <div class="actions" style="justify-content:flex-end;">
+        <button type="button" class="secondary" onclick="closeTermsModal()">Cancel</button>
+        <button type="button" id="confirm-signup-btn" disabled onclick="confirmTermsAndSignup()"
+          style="background:#d8572a; color:#ffffff; font-weight:700;">Agree & Create Account</button>
+      </div>
+    </div>
+  </div>
+
+  
+    
+      <div id="portal-sticky-save-bar" role="region" aria-label="Unsaved restaurant changes">
+        <span id="portal-sticky-save-status" class="sticky-save-status">Unsaved restaurant changes</span>
+        <div class="sticky-save-actions">
+          <button type="button" class="sticky-dismiss-btn" onclick="dismissPortalStickySave()">Dismiss</button>
+          <button type="button" id="portal-sticky-save-btn" class="sticky-save-btn" onclick="triggerPortalProfileSave()">Save Changes</button>
+        </div>
+      </div>
+
+    </main>
+<script>
+(function () {
+  const box = document.getElementById('claimTermsCheckbox');
+  const btn = document.getElementById('checkout-btn');
+  if (!box || !btn) return;
+  const syncClaimBtn = () => {
+    if (!box.checked) {
+      btn.disabled = true;
+    } else if (typeof updateCheckoutButton === 'function') {
+      updateCheckoutButton();
+    }
+  };
+  box.addEventListener('change', syncClaimBtn);
+  const origUpdate = window.updateCheckoutButton;
+  if (typeof origUpdate === 'function') {
+    window.updateCheckoutButton = function () {
+      origUpdate();
+      if (!box.checked) btn.disabled = true;
+    };
+  }
+})();
+</script>
+    </div>
+  </div>
+  <script>
+    function togglePortalSidebar() {
+      document.getElementById('portal-sidebar')?.classList.toggle('collapsed');
+    }
+    function selectPortalSection(btn) {
+      document.querySelectorAll('.portal-nav-btn').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      const id = btn.dataset.target;
+      const el = id && document.getElementById(id);
+      if (!el) return;
+
+      const pane = document.getElementById('portal-scroll-pane');
+      const isPaneScroll = pane && pane.scrollHeight > pane.clientHeight + 5;
+      const header = document.querySelector('header, .topbar, .site-header, nav.navbar');
+      const sidebar = document.getElementById('portal-sidebar');
+      const isMobile = window.matchMedia('(max-width: 820px)').matches;
+      const headerH = header ? header.getBoundingClientRect().height : 64;
+      const barH = isMobile && sidebar ? sidebar.getBoundingClientRect().height : 0;
+      const offset = headerH + barH + 16;
+
+      window.__portalJumping = true;
+      clearTimeout(window.__portalJumpTimer);
+      window.__portalJumpTimer = setTimeout(() => { window.__portalJumping = false; }, 650);
+
+      if (isPaneScroll) {
+        const elRect = el.getBoundingClientRect();
+        const paneRect = pane.getBoundingClientRect();
+        const target = Math.max(0, pane.scrollTop + (elRect.top - paneRect.top) - offset);
+        pane.scrollTo({ top: target, behavior: 'smooth' });
+      } else {
+        const target = Math.max(0, window.scrollY + el.getBoundingClientRect().top - offset);
+        if (pane) { pane.scrollTo({ top: target, behavior: 'smooth' }); }
+      }
+    }
+function syncPortalSidebar(){}
+
+    function syncActiveSidebarTab() {}
+    function bindPortalScrollSpy() {}
+
+    function syncMobileHeaderOffsets() {
+      const header = document.querySelector('header, .topbar, .site-header, nav.navbar');
+      const nav = document.getElementById('portal-sidebar');
+      const root = document.documentElement;
+      if (window.innerWidth <= 768) {
+        const h = header ? Math.round(header.getBoundingClientRect().height) : 108;
+        const nh = nav ? Math.round(nav.getBoundingClientRect().height) : 52;
+        root.style.setProperty('--portal-mobile-header-h', `${h}px`);
+        root.style.setProperty('--portal-mobile-nav-h', `${nh}px`);
+      } else {
+        root.style.removeProperty('--portal-mobile-header-h');
+        root.style.removeProperty('--portal-mobile-nav-h');
+      }
+    }
+    window.addEventListener('DOMContentLoaded', syncMobileHeaderOffsets);
+    window.addEventListener('resize', syncMobileHeaderOffsets, { passive: true });
+    window.addEventListener('load', () => setTimeout(syncMobileHeaderOffsets, 250));
+
+</script>
+
+<footer>
+    <div>
+      <a href="terms.html" style="color:#e69d35;">Terms of Use</a> ·
+      <a href="privacy.html" style="color:#e69d35;">Privacy Policy</a> ·
+      <a href="support.html" style="color:#e69d35;">Support</a>
+    </div>
+    <div style="margin-top: 0.5rem;">© 2026 Cape Fear Software Development, LLC</div>
+  </footer>
+
+<script>
+/* MOBILE_SCROLL_SPY_V1 */
+(function () {
+  const nav = document.getElementById('portal-sidebar');
+  if (!nav) return;
+
+  const buttons = Array.from(nav.querySelectorAll('.portal-nav-btn[data-target]'));
+  if (!buttons.length) return;
+
+  const sections = buttons
+    .map(btn => ({ btn, el: document.getElementById(btn.dataset.target) }))
+    .filter(item => item.el);
+
+  if (!sections.length) return;
+
+  let ticking = false;
+
+  function setActiveButton(activeBtn, shouldCenter) {
+    buttons.forEach(b => b.classList.toggle('is-active', b === activeBtn));
+    if (shouldCenter && window.innerWidth <= 768 && activeBtn) {
+      const navRect = nav.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      const delta = (btnRect.left + btnRect.width / 2) - (navRect.left + navRect.width / 2);
+      nav.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+  }
+
+  function updateMobileScrollSpy() {
+    ticking = false;
+    if (window.innerWidth > 768) return;
+
+    const header = document.querySelector('header, .topbar, .site-header, nav.navbar');
+    const headerH = header ? header.getBoundingClientRect().height : 0;
+    const navH = nav.getBoundingClientRect().height || 0;
+    const offset = headerH + navH + 24;
+
+    const nearBottom =
+      (window.scrollY + window.innerHeight) >= (document.documentElement.scrollHeight - 48);
+
+    if (nearBottom) {
+      setActiveButton(sections[sections.length - 1].btn, true);
+      return;
+    }
+
+    let current = sections[0];
+    for (const item of sections) {
+      const top = item.el.getBoundingClientRect().top;
+      if (top <= offset) {
+        current = item;
+      } else {
+        break;
+      }
+    }
+    setActiveButton(current.btn, true);
+  }
+
+  function onScroll() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateMobileScrollSpy);
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  document.addEventListener('DOMContentLoaded', () => setTimeout(updateMobileScrollSpy, 150));
+})();
+</script>
+
+
+<style id="farestir-remove-sidebar-nav-end">
+  html body #portal-sidebar,
+  html body #portal-sidebar.portal-sidebar,
+  html body #portal-sidebar.portal-sidebar.collapsed,
+  html body .portal-sidebar,
+  html body .portal-sidebar-toggle,
+  html body .portal-nav-btn {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+  }
+  html body .portal-layout,
+  html body #portal-layout,
+  html body .portal-shell,
+  html body #portal-shell,
+  html body .portal-main,
+  html body #portal-main,
+  html body #portal-scroll-pane,
+  html body main {
+    grid-template-columns: minmax(0, 1fr) !important;
+    margin-left: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  html body footer,
+  html body footer > *,
+  html body .portal-footer,
+  html body #portal-footer,
+  html body .site-footer {
+    margin-left: 0 !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    text-align: center !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    overflow-x: clip !important;
+    overflow-y: auto !important;
+  }
+  html body .portal-layout,
+  html body #portal-layout,
+  html body .portal-shell,
+  html body #portal-shell,
+  html body .portal-main,
+  html body #portal-main,
+  html body #portal-scroll-pane,
+  html body main,
+  html body .portal-content {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    flex: none !important;
+  }
+  html body main,
+  html body #portal-scroll-pane,
+  html body .portal-main {
+    padding-bottom: 48px !important;
+  }
+
+  html body #auth-section,
+  html body #login-section,
+  html body #auth-card,
+  html body #login-card,
+  html body .auth-card,
+  html body .login-card {
+    max-width: 440px !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    margin-top: 32px !important;
+    margin-bottom: 32px !important;
+    box-sizing: border-box !important;
+  }
+</style>
+<script id="farestir-constrain-auth-card">
+(() => {
+  const fitAuth = () => {
+    const title = document.getElementById('auth-title');
+    if (!title) return;
+    const card = title.parentElement;
+    if (!card) return;
+
+    card.style.setProperty('max-width', '400px', 'important');
+    card.style.setProperty('width', 'calc(100% - 32px)', 'important');
+    card.style.setProperty('margin', '4px auto 80px', 'important');
+    card.style.setProperty('padding', '14px 20px 12px', 'important');
+    card.style.setProperty('box-sizing', 'border-box', 'important');
+    card.style.setProperty('border-radius', '12px', 'important');
+    if (card.parentElement) {
+      card.parentElement.style.setProperty('padding-top', '4px', 'important');
+      card.parentElement.style.setProperty('margin-top', '0', 'important');
+    }
+
+    // Tighten header and subtitle
+    title.style.setProperty('margin-top', '0', 'important');
+    title.style.setProperty('margin-bottom', '2px', 'important');
+    const sub = title.nextElementSibling;
+    if (sub && sub.tagName === 'P') {
+      sub.style.setProperty('margin-bottom', '8px', 'important');
+      sub.style.setProperty('font-size', '0.85rem', 'important');
+    }
+
+    // Pull "Forgot password?" up right under the buttons
+    card.querySelectorAll('a, button').forEach(el => {
+      const txt = (el.textContent || '').trim().toLowerCase();
+      if (txt === 'sign in' || txt === 'create account') {
+        if (el.parentElement && el.parentElement !== card) {
+          el.parentElement.style.setProperty('margin-bottom', '4px', 'important');
+          el.parentElement.style.setProperty('padding-bottom', '0', 'important');
+        }
+      }
+      if (txt.includes('forgot password')) {
+        el.style.setProperty('margin-top', '0', 'important');
+        el.style.setProperty('padding-top', '0', 'important');
+        el.style.setProperty('display', 'inline-block', 'important');
+        if (el.parentElement && el.parentElement !== card) {
+          el.parentElement.style.setProperty('margin-top', '1rem', 'important');
+          el.parentElement.style.setProperty('padding-top', '0', 'important');
+          el.parentElement.style.setProperty('margin-bottom', '0', 'important');
+        }
+        const prev = (el.parentElement && el.parentElement !== card ? el.parentElement : el).previousElementSibling;
+        if (prev) {
+          prev.style.setProperty('margin-bottom', '4px', 'important');
+          prev.style.setProperty('padding-bottom', '0', 'important');
+        }
+      }
+    });
+  };
+  fitAuth();
+  document.addEventListener('DOMContentLoaded', fitAuth);
+  setTimeout(fitAuth, 250);
+})();
+
+  // Keep Sign In card clear of the sticky header after logout
+  const clearHeaderAndResetScroll = () => {
+    const title = document.getElementById('auth-title');
+    if (!title || title.offsetParent === null) return;
+    const header = document.querySelector('header');
+    const headerH = header ? header.getBoundingClientRect().height : 72;
+    const card = title.parentElement;
+    if (card && card.parentElement) {
+      card.parentElement.style.setProperty('padding-top', '4px', 'important');
+      card.parentElement.style.setProperty('scroll-margin-top', (headerH + 16) + 'px', 'important');
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  };
+  document.addEventListener('click', (e) => {
+    if (e.target && /sign out/i.test(e.target.textContent || '')) {
+      setTimeout(clearHeaderAndResetScroll, 50);
+      setTimeout(clearHeaderAndResetScroll, 250);
+      setTimeout(clearHeaderAndResetScroll, 600);
+    }
+  });
+  window.addEventListener('pageshow', clearHeaderAndResetScroll);
+  setTimeout(clearHeaderAndResetScroll, 100);
+
+  // Vertically center the auth card in the space between header and footer
+  const centerAuthVertically = () => {
+    const title = document.getElementById('auth-title');
+    if (!title || title.offsetParent === null) return;
+    const card = title.parentElement;
+    const wrap = card && card.parentElement;
+    if (!card || !wrap || wrap === document.body) return;
+
+    const header = document.querySelector('header');
+    const footer = document.querySelector('footer');
+    const headerH = header ? header.getBoundingClientRect().height : 0;
+    const footerH = footer ? footer.getBoundingClientRect().height : 0;
+    const availH = Math.max(0, window.innerHeight - headerH - footerH);
+
+    wrap.style.setProperty('display', 'flex', 'important');
+    wrap.style.setProperty('flex-direction', 'column', 'important');
+    wrap.style.setProperty('align-items', 'center', 'important');
+    wrap.style.setProperty('justify-content', 'flex-start', 'important');
+    wrap.style.setProperty('min-height', availH + 'px', 'important');
+    wrap.style.setProperty('padding', '8px 16px 28px', 'important');
+    wrap.style.setProperty('box-sizing', 'border-box', 'important');
+
+    card.style.setProperty('margin', '-14px auto 12px', 'important');
+    card.style.setProperty('transform', 'none', 'important');
+  };
+  window.addEventListener('resize', centerAuthVertically);
+  setTimeout(centerAuthVertically, 120);
+  setTimeout(centerAuthVertically, 500);
+</script>
+
+<script>
+(() => {
+  const hideNav = () => {
+    const sb = document.getElementById('portal-sidebar');
+    if (sb) sb.style.setProperty('display', 'none', 'important');
+  };
+  hideNav();
+  document.addEventListener('DOMContentLoaded', hideNav);
+  setTimeout(hideNav, 300);
+})();
+</script>
+
+
+
+<!-- REQUEST TO ADD RESTAURANT MODAL -->
+<div id="addRestaurantModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.72);z-index:9999;align-items:center;justify-content:center;padding:1rem;">
+  <div style="background:#fff;color:#0f172a;border-radius:12px;max-width:460px;width:100%;padding:1.5rem;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+    <h3 style="margin:0 0 0.35rem;font-size:1.25rem;">Create a Restaurant</h3>
+    <p style="margin:0 0 1rem;font-size:0.86rem;color:#475569;">Submit the basics below. Once approved, this restaurant will automatically appear in your portal so you can add hours, amenities, and specials.</p>
+    <form id="addRestaurantForm" style="display:flex;flex-direction:column;gap:0.65rem;">
+      <input type="text" id="reqName" placeholder="Restaurant Name" required style="padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
+      <input type="text" id="reqAddress" placeholder="Street Address" required style="padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
+      <div style="display:flex;gap:0.6rem;">
+        <input type="text" id="reqCity" placeholder="City" required style="flex:2;padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
+        <input type="text" id="reqState" placeholder="ST" maxlength="2" required style="flex:1;padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;text-transform:uppercase;" />
+      </div>
+      <input type="tel" id="reqPhone" placeholder="Phone Number" required style="padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
+      <input type="url" id="reqWebsite" placeholder="Website URL (optional)" style="padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
+      <label style="display:flex;align-items:flex-start;gap:0.5rem;font-size:0.82rem;color:#334155;cursor:pointer;margin-top:0.2rem;">
+        <input type="checkbox" id="reqAuthCheck" style="margin-top:0.2rem;flex-shrink:0;" />
+        <span>I confirm that I am authorized to manage this restaurant and take full responsibility for the accuracy, legality, and appropriateness of all listing details, specials, hours, and updates posted on FareStir.</span>
+      </label>
+      <div id="reqFeedback" style="display:none;font-size:0.85rem;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:0.6rem;margin-top:0.5rem;">
+        <button type="button" id="cancelAddRestaurantBtn" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:6px;padding:0.55rem 0.95rem;font-weight:600;cursor:pointer;">Cancel</button>
+        <button type="submit" id="submitAddRestaurantBtn" disabled style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:0.55rem 1rem;font-weight:600;cursor:not-allowed;opacity:0.5;">Submit for Approval</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+  const authCard = document.getElementById('auth-section');
+  const authForm = document.getElementById('auth-form');
+  const claimCard = document.getElementById('claim-card');
+  const modal = document.getElementById('addRestaurantModal');
+  const form = document.getElementById('addRestaurantForm');
+  const feedback = document.getElementById('reqFeedback');
+  const openClaimBtn = document.getElementById('openAddRestaurantBtn');
+  if (!modal || !form || !feedback) return;
+
+  if (openClaimBtn) {
+    openClaimBtn.textContent = '+ Create Restaurant';
+    const obs = new MutationObserver(() => {
+      if (openClaimBtn.textContent.trim() === '+ Request to Add Restaurant') {
+        openClaimBtn.textContent = '+ Create Restaurant';
+      }
+    });
+    obs.observe(openClaimBtn, { childList: true, characterData: true, subtree: true });
+  }
+
+  const syncAuthCheck = () => {
+    const chk = document.getElementById('reqAuthCheck');
+    const sBtn = document.getElementById('submitAddRestaurantBtn');
+    if (!sBtn) return;
+    const ok = Boolean(chk && chk.checked);
+    sBtn.disabled = !ok;
+    sBtn.style.opacity = ok ? '1' : '0.5';
+    sBtn.style.cursor = ok ? 'pointer' : 'not-allowed';
+  };
+
+  const openModal = () => {
+    feedback.style.display = 'none';
+    const chk = document.getElementById('reqAuthCheck');
+    if (chk) chk.checked = false;
+    syncAuthCheck();
+    modal.style.display = 'flex';
+  };
+
+  openClaimBtn?.addEventListener('click', openModal);
+
+  const freshForm = form.cloneNode(true);
+  form.parentNode.replaceChild(freshForm, form);
+  document.getElementById('reqAuthCheck')?.addEventListener('change', syncAuthCheck);
+  syncAuthCheck();
+
+  document.getElementById('cancelAddRestaurantBtn')?.addEventListener('click', () => {
+    modal.style.display = 'none';
+  });
+
+  freshForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById('reqFeedback');
+    const btn = document.getElementById('submitAddRestaurantBtn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+
+    const name = document.getElementById('reqName').value.trim();
+    const address = document.getElementById('reqAddress').value.trim();
+    const city = document.getElementById('reqCity').value.trim();
+    const state = document.getElementById('reqState').value.trim().toUpperCase();
+    const phone = document.getElementById('reqPhone').value.trim();
+    const website = document.getElementById('reqWebsite').value.trim() || null;
+
+    const { data: { session } } = await sb.auth.getSession();
+    const user = session?.user || (await sb.auth.getUser()).data?.user || null;
+
+    const { data: created, error: restErr } = await sb
+      .from('restaurants')
+      .insert([{
+        name,
+        address,
+        city,
+        state,
+        phone,
+        website,
+        website_url: website,
+        owner_id: user ? user.id : null,
+        owner_user_id: user ? user.id : null,
+        is_verified: false,
+        verification_status: 'pending',
+        subscription_status: 'inactive',
+        image_status: 'none'
+      }])
+      .select('id, name')
+      .single();
+
+    if (restErr || !created) {
+      fb.style.display = 'block';
+      fb.style.color = '#dc2626';
+      fb.textContent = restErr?.message || 'Unable to create restaurant.';
+      btn.disabled = false;
+      btn.textContent = 'Submit for Approval';
+      return;
+    }
+
+    if (session?.access_token) {
+      const fnRes = await fetch(`${SUPABASE_URL}/functions/v1/approve-claim`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify({
+          restaurant_id: created.id,
+          request_type: 'create_restaurant',
+          terms_accepted: true,
+          terms_accepted_at: new Date().toISOString()
+        })
+      });
+      if (!fnRes.ok) {
+        await sb.from('restaurant_requests').insert([{
+          requester_user_id: user.id,
+          requester_email: user.email,
+          restaurant_id: created.id,
+          name,
+          street_address: address,
+          city,
+          state,
+          phone,
+          website_url: website,
+          status: 'pending'
+        }]);
+      }
+    } else {
+      await sb.from('restaurant_requests').insert([{
+        requester_user_id: null,
+        requester_email: null,
+        restaurant_id: created.id,
+        name,
+        street_address: address,
+        city,
+        state,
+        phone,
+        website_url: website,
+        status: 'pending'
+      }]);
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Submit for Approval';
+    freshForm.reset();
+    modal.style.display = 'none';
+
+    if (user && typeof renderDashboard === 'function') {
+      sessionStorage.setItem('farestir_pending_claim', '1');
+      await renderDashboard();
+    }
+    showAlert('Claim submitted! Your restaurant is awaiting admin approval.', 'success');
+  });
+})();
+</script>
+
+
+
+<script>
+(() => {
+  const getCreateBtn = () => document.getElementById('openAddRestaurantBtn');
+
+  const getClaimCheckbox = () => {
+    const boxes = Array.from(document.querySelectorAll('input[type="checkbox"]'));
+    return boxes.find((el) => {
+      if (el.id === 'reqAuthCheck') return false;
+      const txt = ((el.closest('label, div') || el.parentElement)?.innerText || '').toLowerCase();
+      return txt.includes('authorized to manage') || txt.includes('responsibility for reviewing');
+    }) || null;
+  };
+
+  const getClaimSubmitBtn = () => {
+    return Array.from(document.querySelectorAll('button')).find((b) => {
+      if (b.id === 'openAddRestaurantBtn' || b.id === 'submitAddRestaurantBtn') return false;
+      const t = (b.textContent || '').trim().toLowerCase();
+      return t.includes('claim selected restaurant') || t.includes('select a restaurant to continue');
+    }) || null;
+  };
+
+  const getSelectedRow = () => {
+    const radio = document.querySelector('input[type="radio"]:checked');
+    if (radio) return radio.closest('li, tr, label, div') || radio;
+    const marked = document.querySelector('[aria-checked="true"], [aria-selected="true"], [data-selected="true"], .selected');
+    if (marked && !marked.closest('#addRestaurantModal')) return marked;
+    const claimBtn = getClaimSubmitBtn();
+    if (claimBtn && (claimBtn.textContent || '').toLowerCase().includes('claim selected restaurant')) {
+      return claimBtn;
+    }
+    return null;
+  };
+
+  const setBtn = (btn, enabled, label = null) => {
+    if (!btn) return;
+    btn.disabled = !enabled;
+    btn.setAttribute('aria-disabled', String(!enabled));
+    btn.style.opacity = enabled ? '1' : '0.45';
+    btn.style.cursor = enabled ? 'pointer' : 'not-allowed';
+    if (label && btn.id !== 'openAddRestaurantBtn') btn.textContent = label;
+  };
+
+  let mode = null; // 'claim' | 'create' | null
+  let lastRowKey = '';
+
+  const rowKey = (el) => {
+    if (!el) return '';
+    return (el.dataset?.restaurantId || el.innerText || '').trim().slice(0, 80);
+  };
+
+  const sync = (forceReset = false) => {
+    const createBtn = getCreateBtn();
+    const chk = getClaimCheckbox();
+    const claimBtn = getClaimSubmitBtn();
+    if (!createBtn) return;
+
+    const row = getSelectedRow();
+    const key = rowKey(row);
+    const hasRow = Boolean(row && row !== claimBtn);
+
+    if (forceReset || (key && lastRowKey && key !== lastRowKey)) {
+      mode = null;
+      if (chk && chk.checked) {
+        chk.checked = false;
+        chk.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+    if (key) lastRowKey = key;
+
+    const checked = Boolean(chk && chk.checked);
+    if (!checked) {
+      mode = null;
+      setBtn(claimBtn, false, hasRow ? 'Claim Selected Restaurant' : 'Select a Restaurant to Continue');
+      setBtn(createBtn, false);
+      return;
+    }
+
+    if (mode === 'create') {
+      setBtn(createBtn, true);
+      setBtn(claimBtn, false, hasRow ? 'Claim Selected Restaurant' : 'Select a Restaurant to Continue');
+      return;
+    }
+
+    if (hasRow) {
+      mode = 'claim';
+      setBtn(claimBtn, true, 'Claim Selected Restaurant');
+      setBtn(createBtn, false);
+    } else {
+      mode = 'create';
+      setBtn(createBtn, true);
+      setBtn(claimBtn, false, 'Select a Restaurant to Continue');
+    }
+  };
+
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!t || t.closest('#addRestaurantModal')) return;
+
+    const createBtn = getCreateBtn();
+    if (createBtn && (t === createBtn || createBtn.contains(t))) {
+      if (createBtn.disabled) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      } else {
+        mode = 'create';
+        sync(false);
+      }
+      return;
+    }
+
+    const claimBtn = getClaimSubmitBtn();
+    if (claimBtn && (t === claimBtn || claimBtn.contains(t))) {
+      if (claimBtn.disabled) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+      return;
+    }
+
+    const row = t.closest('[data-restaurant-id], .restaurant-row, .restaurant-item, tr, li');
+    if (row && !row.closest('form, #auth-section')) {
+      setTimeout(() => sync(true), 0);
+    }
+  }, true);
+
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (!t || t.closest('#addRestaurantModal')) return;
+    if (t.matches('input[type="radio"]')) {
+      setTimeout(() => sync(true), 0);
+    } else if (t.matches('input[type="checkbox"]')) {
+      setTimeout(() => sync(false), 0);
+    }
+  }, true);
+
+  [0, 250, 800, 2000].forEach((ms) => setTimeout(() => sync(false), ms));
+})();
+</script>
+<script>
+(() => {
+  if (window.__farestirDeselectV3) return;
+  window.__farestirDeselectV3 = true;
+
+  const getCreateBtn = () => document.getElementById('openAddRestaurantBtn');
+
+  const getClaimCheckbox = () => {
+    const boxes = Array.from(document.querySelectorAll('input[type="checkbox"]'));
+    return boxes.find((el) => {
+      if (el.id === 'reqAuthCheck') return false;
+      const txt = ((el.closest('label, div') || el.parentElement)?.innerText || '').toLowerCase();
+      return txt.includes('authorized to manage') || txt.includes('responsibility for reviewing');
+    }) || null;
+  };
+
+  const getClaimSubmitBtn = () => {
+    return Array.from(document.querySelectorAll('button')).find((b) => {
+      if (b.id === 'openAddRestaurantBtn' || b.id === 'submitAddRestaurantBtn' || b.id === 'clearRestaurantSelectionBtn') return false;
+      const t = (b.textContent || '').trim().toLowerCase();
+      return t.includes('claim selected restaurant') || t.includes('select a restaurant to continue');
+    }) || null;
+  };
+
+  const getCheckedRadio = () => document.querySelector('input[type="radio"]:checked');
+
+  const ensureClearButton = () => {
+    const chk = getClaimCheckbox();
+    const authRow = chk ? (chk.closest('label') || chk.parentElement) : null;
+    if (!authRow || !authRow.parentElement) return null;
+
+    let btn = document.getElementById('clearRestaurantSelectionBtn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'clearRestaurantSelectionBtn';
+      btn.textContent = 'Clear Selection';
+      btn.addEventListener('click', () => deselectRestaurant());
+    }
+
+    btn.textContent = '× Clear Selection';
+    btn.style.cssText =
+      'background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;border-radius:999px;' +
+      'padding:0.34rem 0.85rem;font-weight:700;cursor:pointer;font-size:0.82rem;letter-spacing:0.01em;' +
+      'box-shadow:0 1px 2px rgba(29,78,216,0.12);transition:background-color 0.15s ease,border-color 0.15s ease;' +
+      'margin:0 0 0.65rem 0;display:none;width:fit-content;align-self:flex-start;';
+    if (!btn.dataset.hoverWired) {
+      btn.dataset.hoverWired = '1';
+      btn.addEventListener('mouseenter', () => {
+        btn.style.backgroundColor = '#dbeafe';
+        btn.style.borderColor = '#1d4ed8';
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.style.backgroundColor = '#eff6ff';
+        btn.style.borderColor = '#93c5fd';
+      });
+    }
+
+    if (authRow.parentElement.previousElementSibling !== btn && authRow.previousElementSibling !== btn) {
+      authRow.parentElement.insertBefore(btn, authRow);
+    }
+    return btn;
+  };
+
+  const syncUi = () => {
+    const btn = ensureClearButton();
+    const radio = getCheckedRadio();
+    const chk = getClaimCheckbox();
+    const claimBtn = getClaimSubmitBtn();
+    const createBtn = getCreateBtn();
+
+    if (btn) {
+      btn.style.display = radio ? 'inline-flex' : 'none';
+    }
+
+    const checked = Boolean(chk && chk.checked);
+    if (claimBtn) {
+      const canClaim = Boolean(radio && checked);
+      claimBtn.disabled = !canClaim;
+      claimBtn.setAttribute('aria-disabled', String(!canClaim));
+      claimBtn.style.opacity = canClaim ? '1' : '0.45';
+      claimBtn.style.cursor = canClaim ? 'pointer' : 'not-allowed';
+      claimBtn.textContent = radio ? 'Claim Selected Restaurant' : 'Select a Restaurant to Continue';
+    }
+    if (createBtn) {
+      const canCreate = Boolean(!radio && checked);
+      createBtn.disabled = !canCreate;
+      createBtn.setAttribute('aria-disabled', String(!canCreate));
+      createBtn.style.opacity = canCreate ? '1' : '0.45';
+      createBtn.style.cursor = canCreate ? 'pointer' : 'not-allowed';
+    }
+  };
+
+  const deselectRestaurant = () => {
+    const radio = getCheckedRadio();
+    if (radio) {
+      const row = radio.closest('[data-restaurant-id], .restaurant-row, .restaurant-item, tr, li, label, div');
+      radio.checked = false;
+      radio.dispatchEvent(new Event('change', { bubbles: true }));
+      if (row) {
+        row.classList.remove('selected', 'active', 'active-row');
+        row.removeAttribute('aria-selected');
+        row.removeAttribute('data-selected');
+        row.style.backgroundColor = '';
+        row.style.borderColor = '';
+      }
+    }
+    document.querySelectorAll('input[type="radio"]').forEach((r) => { r.checked = false; });
+
+    const chk = getClaimCheckbox();
+    if (chk && chk.checked) {
+      chk.checked = false;
+      chk.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    if (typeof window.selectedRestaurantId !== 'undefined') {
+      window.selectedRestaurantId = null;
+    }
+    setTimeout(syncUi, 0);
+  };
+
+  let lastRadio = null;
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!t || t.closest('#addRestaurantModal, #auth-section')) return;
+    const radio = t.closest('label, [data-restaurant-id], .restaurant-row, .restaurant-item, li')?.querySelector('input[type="radio"]')
+      || (t.matches('input[type="radio"]') ? t : null);
+
+    if (radio && radio === lastRadio && radio.checked) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      lastRadio = null;
+      deselectRestaurant();
+      return;
+    }
+    if (radio) {
+      setTimeout(() => {
+        lastRadio = getCheckedRadio();
+        const chk = getClaimCheckbox();
+        if (chk && chk.checked) {
+          chk.checked = false;
+          chk.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        syncUi();
+      }, 0);
+    }
+  }, true);
+
+  document.addEventListener('change', (e) => {
+    if (e.target && e.target.closest && e.target.closest('#addRestaurantModal')) return;
+    if (e.target && e.target.matches && e.target.matches('input[type="radio"]')) {
+      lastRadio = e.target.checked ? e.target : null;
+    }
+    setTimeout(syncUi, 0);
+  }, true);
+
+  [0, 250, 800, 2000].forEach((ms) => setTimeout(syncUi, ms));
+})();
+</script>
+</body>
+
+</html>

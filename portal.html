@@ -1952,7 +1952,7 @@ footer {
     async function loadUnclaimedRestaurants() {
       const { data, error } = await sb
         .from('restaurants')
-        .select('id, name, address, city, state')
+        .select('id, name, address, city, state, license_number')
         .is('owner_id', null)
         .order('name');
 
@@ -1997,8 +1997,9 @@ footer {
           <input type="radio" name="selected-restaurant" value="${r.id}" ${isSelected ? 'checked' : ''} />
           <div>
             <strong>${r.name}</strong>
+            ${r.license_number ? `<div style="font-size:0.8rem; color:var(--muted);">License #: ${r.license_number}</div>` : ''}
             <div style="font-size:0.85rem; color:var(--muted);">
-              ${[r.address, r.city, r.state].filter(Boolean).join(', ')}
+              ${(r.address || '').replace(/,\s*USA$/i, '') || [r.city, r.state].filter(Boolean).join(', ')}
             </div>
           </div>
         </div>
@@ -2298,7 +2299,7 @@ footer {
 
     function populateRestaurantForm() {
       setTextById('rest-name', currentRestaurant.name);
-      setTextById('rest-address', `${currentRestaurant.address || ''}, ${currentRestaurant.city || ''} ${currentRestaurant.state || ''}`);
+      setTextById('rest-address', (currentRestaurant.address || '').replace(/,\s*USA$/i, '') || `${currentRestaurant.city || ''} ${currentRestaurant.state || ''}`.trim());
       document.getElementById('rest-phone').value = currentRestaurant.phone || '';
       document.getElementById('rest-website').value = currentRestaurant.website || currentRestaurant.website_url || '';
       setAmenitySelection(currentRestaurant);

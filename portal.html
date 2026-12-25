@@ -774,7 +774,7 @@ footer {
         <aside id="portal-sidebar" class="portal-sidebar" aria-label="Merchant sections">
       <button type="button" class="portal-sidebar-toggle" onclick="togglePortalSidebar()" aria-label="Toggle sidebar" style="color:#e69d35;border-color:rgba(230,157,53,0.4);">☰</button>
       <button type="button" class="portal-nav-btn is-active" data-target="diner-clicks-card" onclick="selectPortalSection(this)"><span>📊</span><span class="portal-nav-label">Diner Clicks</span></button>
-      <button type="button" class="portal-nav-btn" data-target="profile-section" onclick="selectPortalSection(this)"><span>🏪</span><span class="portal-nav-label">Restaurant Profile</span></button>
+      <button type="button" class="portal-nav-btn" data-target="profile-section" onclick="selectPortalSection(this)"><span>🏪</span><span class="portal-nav-label">Dispensary Profile</span></button>
       <button type="button" class="portal-nav-btn" data-target="hours-section" onclick="selectPortalSection(this)"><span>🕒</span><span class="portal-nav-label">Business Hours</span></button>
       <button type="button" class="portal-nav-btn" data-target="rest-dietary-options-chips" onclick="selectPortalSection(this)"><span>🥗</span><span class="portal-nav-label">Dietary Options</span></button>
       <button type="button" class="portal-nav-btn" data-target="rest-service-seating-chips" onclick="selectPortalSection(this)"><span>🪑</span><span class="portal-nav-label">Seating &amp; Service</span></button>
@@ -1073,10 +1073,10 @@ footer {
 }
 </style><h2 id="auth-title" style="color: #ffffff; margin-bottom: 0.3rem;">Merchant Sign In</h2>
       <p style="color: #e2e8f0; font-size: 0.9rem; margin-bottom: 1.25rem;">Sign in or create an account to claim your
-        restaurant and publish daily specials.</p>
+        dispensary and publish daily deals.</p>
       <form id="auth-form" onsubmit="event.preventDefault(); handleAuth('signin');">
         <label for="email" style="color: #f8fafc;">Email Address</label>
-        <input type="email" id="email" name="email" autocomplete="username" placeholder="you@restaurant.com" required
+        <input type="email" id="email" name="email" autocomplete="username" placeholder="you@dispensary.com" required
           style="background: rgba(255, 255, 255, 0.95); color: #0f172a; border-color: rgba(255,255,255,0.25);" />
         <label for="password" style="color: #f8fafc;">Password</label>
         <input type="password" id="password" name="password" autocomplete="current-password" placeholder="••••••••"
@@ -1124,7 +1124,7 @@ footer {
       <h2>Confirm Your Email Address</h2>
       <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.5;">
         We sent a verification link to <strong id="unverified-email"></strong>. Please click that link in your inbox
-        before selecting and claiming your restaurant.
+        before selecting and claiming your dispensary.
       </p>
       <div class="actions">
         <button onclick="checkVerificationStatus()">I've Confirmed My Email</button>
@@ -1142,46 +1142,46 @@ footer {
           <span class="badge pending">Under Review</span>
         </div>
         <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.55; margin-top: 0.75rem;">
-          We received your request to claim <strong id="pending-claim-rest-name">your restaurant</strong> as
-          <strong id="pending-claim-email"></strong>. To keep restaurant listings secure and prevent unauthorized
+          We received your request to claim <strong id="pending-claim-rest-name">your dispensary</strong> as
+          <strong id="pending-claim-email"></strong>. To keep dispensary listings secure and prevent unauthorized
           claims, our team reviews and verifies ownership before activating your workspace.
         </p>
         <p style="color: var(--muted); font-size: 0.9rem; line-height: 1.5;">
-          Once approved, simply refresh this page to access your restaurant workspace and publish daily specials. Need
+          Once approved, simply refresh this page to access your dispensary workspace and publish daily deals. Need
           assistance? Email <a href="mailto:information@leafstir.com">information@leafstir.com</a>.
         </p>
       </div>
 
       <!-- CLAIM RESTAURANT CARD (Shown ONLY if verified user has no claimed restaurant yet) -->
       <div id="claim-card" class="card hidden">
-        <h2>Select Your Restaurant</h2>
+        <h2>Select Your Dispensary</h2>
         <p id="claim-subtitle" style="color: var(--muted); font-size: 0.9rem;">
-          Choose your single restaurant below to claim your listing and manage your specials, menu, and links.
+          Choose your single dispensary below to claim your listing and manage your deals, menu, and links.
         </p>
 
         <label for="restaurant-search" style="margin-top:0.25rem;margin-bottom:0.25rem;font-size:0.85rem;">Search
           Directory</label>
         <input type="text" id="restaurant-search" style="padding:0.5rem 0.75rem;margin-bottom:0.5rem;"
-          placeholder="Filter by restaurant name, address, or city..." oninput="filterRestaurants()" />
+          placeholder="Filter by dispensary name, address, or city..." oninput="filterRestaurants()" />
 
         <div id="restaurant-list" class="restaurant-list-box"></div>
         <div class="list-meta">
-          <span id="list-count-label">Loading restaurants...</span>
+          <span id="list-count-label">Loading dispensaries...</span>
           <span>Scroll list to see more • Select 1</span>
         </div>
 
         <label class="claim-acknowledgment" style="display:flex; gap:10px; align-items:flex-start; margin:0.75rem 0 0.85rem; font-size:0.88rem; line-height:1.45; cursor:pointer;">
           <input type="checkbox" id="claimTermsCheckbox" required style="width:auto; margin:0.2rem 0 0 0; flex:0 0 auto;" />
-          <span>I confirm that I am authorized to manage this restaurant and take full responsibility for reviewing and correcting all listing content—including any pre-seeded details—as well as the accuracy, legality, and appropriateness of all specials, hours, and updates posted on LeafStir.</span>
+          <span>I confirm that I am authorized to manage this dispensary and take full responsibility for reviewing and correcting all listing content—including any pre-seeded details—as well as the accuracy, legality, and appropriateness of all specials, hours, and updates posted on LeafStir.</span>
         </label>
 
-        <button id="checkout-btn" onclick="startCheckout()" disabled style="padding:0.65rem 1rem;">Select a Restaurant
+        <button id="checkout-btn" onclick="startCheckout()" disabled style="padding:0.65rem 1rem;">Select a Dispensary
           to Continue</button>
         <div style="margin-top:0.85rem; padding-top:0.85rem; border-top:1px solid #cbd5e1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
-          <span style="font-size:0.88rem; color:#475569;">Don't see your restaurant listed?</span>
+          <span style="font-size:0.88rem; color:#475569;">Don't see your dispensary listed?</span>
           <button type="button" id="openAddRestaurantBtn"
             style="background:#1d4ed8; color:#fff; border:none; border-radius:6px; padding:0.55rem 0.95rem; font-weight:600; cursor:pointer; font-size:0.88rem;">
-            + Create Restaurant
+            + Create Dispensary
           </button>
         </div>
       </div>
@@ -1189,7 +1189,7 @@ footer {
       <!-- RESTAURANT MANAGEMENT (Shown ONLY once claimed & subscribed) -->
       <div id="restaurant-workspace" class="hidden">
         <div id="pending-review-banner" class="status warning hidden">
-          <strong>Pending Domain Verification:</strong> Your signup email domain did not match this restaurant's website
+          <strong>Pending Domain Verification:</strong> Your signup email domain did not match this dispensary's website
           domain. You can edit your profile and draft/publish specials right now, and our team will verify your
           affiliation shortly so your specials go live in the LeafStir iOS app.
         </div>
@@ -1249,7 +1249,7 @@ footer {
 
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;" id="profile-section">
-            <h2 id="rest-name" style="margin:0;">Restaurant Name</h2>
+            <h2 id="rest-name" style="margin:0;">Dispensary Name</h2>
             <span id="verification-badge" class="badge live" style="background:#182b49; color:#ffffff;">Verified Merchant</span>
           </div>
           <p id="rest-address" style="color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem;"></p>
@@ -1261,17 +1261,17 @@ footer {
             </div>
             <div>
               <label for="rest-website">Website URL</label>
-              <input type="url" id="rest-website" placeholder="https://yourrestaurant.com" />
+              <input type="url" id="rest-website" placeholder="https://yourdispensary.com" />
             </div>
           </div>
           <div class="row">
             <div>
               <label for="rest-menu">Direct Menu URL</label>
-              <input type="url" id="rest-menu" placeholder="https://yourrestaurant.com/menu" />
+              <input type="url" id="rest-menu" placeholder="https://yourdispensary.com/menu" />
             </div>
             <div>
               <label for="rest-specials">Specials Page URL (Optional)</label>
-              <input type="url" id="rest-specials" placeholder="https://yourrestaurant.com" />
+              <input type="url" id="rest-specials" placeholder="https://yourdispensary.com" />
             </div>
           </div>
           <div class="row">
@@ -1280,7 +1280,7 @@ footer {
               <input type="url" id="rest-res" placeholder="https://resy.com/..." />
             </div>
             <div>
-              <label for="rest-cuisine">Cuisine / Restaurant Type</label>
+              <label for="rest-cuisine">Category / Dispensary Type</label>
               <select id="rest-cuisine">
                 <option value="">Select Cuisine (Optional)</option>
                 <option value="American">American</option>
@@ -1340,7 +1340,7 @@ footer {
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem; margin-bottom:1rem;">
             <div>
               <label for="rest-business-email" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Business Email</label>
-              <input id="rest-business-email" type="email" placeholder="owner@restaurant.com" />
+              <input id="rest-business-email" type="email" placeholder="owner@dispensary.com" />
             </div>
             <div>
               <label for="rest-order-url" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:0.3rem;">Online Ordering URL</label>
@@ -1423,7 +1423,7 @@ footer {
               Only shown on your claimed LeafStir card if one or more options are selected.
             </small>
           </div>
-          <button id="save-restaurant-btn" onclick="updateRestaurant()">Save Restaurant Details</button>
+          <button id="save-restaurant-btn" onclick="updateRestaurant()">Save Dispensary Details</button>
           <div id="restaurant-save-status" class="status hidden" style="margin-top:0.75rem; margin-bottom:0;"></div>
         </div>
 
@@ -1517,7 +1517,7 @@ footer {
             </div>
             <div>
               <label for="new-email">Update Account Email</label>
-              <input type="email" id="new-email" autocomplete="off" placeholder="new-email@restaurant.com" />
+              <input type="email" id="new-email" autocomplete="off" placeholder="new-email@dispensary.com" />
               <button class="secondary" onclick="updateEmail()">Update Email</button>
               <div id="email-status" style="margin-top:0.5rem; font-size:0.85rem; font-weight:600; min-height:1.1rem;"></div>
             </div>
@@ -1589,7 +1589,7 @@ footer {
     async function init() {
       if (BILLING_ENABLED) {
         const sub = document.getElementById('claim-subtitle');
-        if (sub) sub.textContent = 'Choose your single restaurant below to start your subscription. Your listing is reserved once checkout completes.';
+        if (sub) sub.textContent = 'Choose your single dispensary below to start your subscription. Your listing is reserved once checkout completes.';
       }
 
       const params = new URLSearchParams(window.location.search);
@@ -1633,10 +1633,10 @@ footer {
       if (params.get('checkout') === 'canceled') {
         selectedRestaurantId = null;
         window.history.replaceState({}, '', window.location.pathname);
-        showAlert('Checkout was canceled. No restaurant was claimed—you can select one below whenever you are ready.', 'warning');
+        showAlert('Checkout was canceled. No dispensary was claimed—you can select one below whenever you are ready.', 'warning');
       } else if (params.get('checkout') === 'success') {
         window.history.replaceState({}, '', window.location.pathname);
-        showAlert('Subscription active! Your restaurant has been linked to your account.');
+        showAlert('Subscription active! Your dispensary has been linked to your account.');
       }
 
       // 4. Load active session and sync latest user email/claims from Auth server
@@ -1883,7 +1883,7 @@ footer {
         .limit(1);
 
       if (error) {
-        console.error('Error loading owned restaurant:', error);
+        console.error('Error loading owned dispensary:', error);
         showAlert(error.message, 'error');
       }
       const owned = ownedList?.[0] || null;
@@ -1896,7 +1896,7 @@ footer {
           currentRestaurant = null;
           selectedRestaurantId = null;
           showAuthView();
-          return showAlert('Ownership Approved! Your restaurant claim has been verified. Please sign in again to access your merchant workspace.');
+          return showAlert('Ownership Approved! Your dispensary claim has been verified. Please sign in again to access your merchant workspace.');
         }
 
         currentRestaurant = owned;
@@ -1926,7 +1926,7 @@ footer {
           }
           document.getElementById('claim-card').classList.add('hidden');
           const card = document.getElementById('pending-claim-card');
-          setTextById('pending-claim-rest-name', existingReq.restaurants?.name || 'your restaurant');
+          setTextById('pending-claim-rest-name', existingReq.restaurants?.name || 'your dispensary');
           setTextById('pending-claim-email', currentUser.email || '');
           if (existingReq.status === 'rejected') {
             if (card?.querySelector('h2')) card.querySelector('h2').textContent = 'Ownership Verification Declined';
@@ -1937,7 +1937,7 @@ footer {
               badge.style.color = '#991b1b';
             }
             const paragraphs = card.querySelectorAll('p');
-            paragraphs[0].innerHTML = `Your verification request for <strong>${existingReq.restaurants?.name || 'this restaurant'}</strong> was declined. This account is not eligible to submit additional restaurant claims. If you believe this is an error, contact <a href="mailto:information@leafstir.com">information@leafstir.com</a>.`;
+            paragraphs[0].innerHTML = `Your verification request for <strong>${existingReq.restaurants?.name || 'this dispensary'}</strong> was declined. This account is not eligible to submit additional dispensary claims. If you believe this is an error, contact <a href="mailto:information@leafstir.com">information@leafstir.com</a>.`;
             if (paragraphs[1]) paragraphs[1].classList.add('hidden');
           }
           card.classList.remove('hidden');
@@ -1982,13 +1982,13 @@ footer {
       const countLabel = document.getElementById('list-count-label');
 
       if (!list.length) {
-        container.innerHTML = '<div style="padding:1rem; color:var(--muted);">No matching unclaimed restaurants found.</div>';
-        countLabel.textContent = '0 restaurants shown';
+        container.innerHTML = '<div style="padding:1rem; color:var(--muted);">No matching unclaimed dispensaries found.</div>';
+        countLabel.textContent = '0 dispensaries shown';
         return;
       }
 
       const visibleNow = Math.min(3, list.length);
-      countLabel.textContent = `Showing ${visibleNow} of ${list.length} available restaurants`;
+      countLabel.textContent = `Showing ${visibleNow} of ${list.length} available dispensaries`;
 
       container.innerHTML = list.map(r => {
         const isSelected = r.id === selectedRestaurantId;
@@ -2024,11 +2024,11 @@ footer {
         } else {
           btn.textContent = restName
             ? `Claim ${restName}`
-            : 'Claim Selected Restaurant';
+            : 'Claim Selected Dispensary';
         }
       } else {
         btn.disabled = true;
-        btn.textContent = 'Select a Restaurant to Continue';
+        btn.textContent = 'Select a Dispensary to Continue';
       }
     }
 
@@ -2036,12 +2036,12 @@ footer {
       if (!selectedRestaurantId || !currentUser) return;
       const termsBox = document.getElementById('claimTermsCheckbox');
       if (!termsBox || !termsBox.checked) {
-        showAlert('Please confirm that you are authorized to manage this restaurant and accept responsibility for the listing content.', 'error');
+        showAlert('Please confirm that you are authorized to manage this dispensary and accept responsibility for the listing content.', 'error');
         return;
       }
       const btn = document.getElementById('checkout-btn');
       btn.disabled = true;
-      btn.textContent = 'Claiming Restaurant...';
+      btn.textContent = 'Claiming Dispensary...';
 
       try {
         const { data: target, error: fetchErr } = await sb
@@ -2052,7 +2052,7 @@ footer {
           .single();
 
         if (fetchErr || !target) {
-          throw new Error('This restaurant is no longer available to claim.');
+          throw new Error('This dispensary is no longer available to claim.');
         }
 
         const emailDomain = (currentUser.email || '').split('@')[1]?.toLowerCase() || '';
@@ -2103,7 +2103,7 @@ footer {
       } catch (err) {
         btn.disabled = false;
         updateCheckoutButton();
-        showAlert(err.message || 'Unable to claim restaurant.', 'error');
+        showAlert(err.message || 'Unable to claim dispensary.', 'error');
       }
     }
 
@@ -2119,7 +2119,7 @@ footer {
       try {
       const termsBox = document.getElementById('claimTermsCheckbox');
       if (!termsBox || !termsBox.checked) {
-        showAlert('Please confirm that you are authorized to manage this restaurant and accept responsibility for the listing content.', 'error');
+        showAlert('Please confirm that you are authorized to manage this dispensary and accept responsibility for the listing content.', 'error');
         return;
       }
 
@@ -2348,7 +2348,7 @@ footer {
       try {
         parsed = new URL(withScheme);
       } catch {
-        throw new Error(`${label}: Enter a valid URL (e.g., https://yourrestaurant.com).`);
+        throw new Error(`${label}: Enter a valid URL (e.g., https://yourdispensary.com).`);
       }
 
       if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
@@ -2658,7 +2658,7 @@ footer {
       if (error) {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = 'Save Restaurant Details';
+          btn.textContent = 'Save Dispensary Details';
         }
         return showRestaurantSaveStatus(error.message, 'error');
       }
@@ -2672,7 +2672,7 @@ footer {
         })
         .eq('restaurant_id', currentRestaurant.id);
       if (specialsSyncErr) {
-        console.error('Failed to sync restaurant URLs to specials:', specialsSyncErr);
+        console.error('Failed to sync dispensary URLs to specials:', specialsSyncErr);
       }
 
       Object.assign(currentRestaurant, updates);
@@ -2684,10 +2684,10 @@ footer {
         btn.disabled = false;
         btn.textContent = 'Saved!';
         setTimeout(() => {
-          btn.textContent = 'Save Restaurant Details';
+          btn.textContent = 'Save Dispensary Details';
         }, 1500);
       }
-      showRestaurantSaveStatus('Restaurant details saved.');
+      showRestaurantSaveStatus('Dispensary details saved.');
     }
 
     async function loadAnalytics(manual = false) {
@@ -2972,7 +2972,7 @@ footer {
       if (currentRestaurant && currentRestaurant.id) {
         const alreadyHasCoupon = await hasActiveCouponForRestaurant(currentRestaurant.id);
         if (alreadyHasCoupon) {
-          return setCpStatus('This restaurant already has a published coupon. Delete the existing coupon before uploading a new one.', true);
+          return setCpStatus('This dispensary already has a published coupon. Delete the existing coupon before uploading a new one.', true);
         }
       }
 
@@ -3011,7 +3011,7 @@ footer {
         const { error: uploadErr } = await Promise.race([uploadPromise, timeoutPromise]);
         if (uploadErr) throw new Error('Storage error: ' + uploadErr.message);
 
-        if (statusEl) statusEl.textContent = 'Saving coupon to restaurant listing...';
+        if (statusEl) statusEl.textContent = 'Saving coupon to dispensary listing...';
         const { data: pubData } = sb.storage.from('specials-flyers').getPublicUrl(filePath);
         const image_url = pubData?.publicUrl || null;
 
@@ -3037,7 +3037,7 @@ footer {
         if (error) {
           if (isDuplicateActiveCouponError(error)) {
             if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = 'Publish Coupon'; }
-            return setCpStatus('This restaurant already has a published coupon. Delete the existing coupon before uploading a new one.', true);
+            return setCpStatus('This dispensary already has a published coupon. Delete the existing coupon before uploading a new one.', true);
           }
           throw new Error('Database error: ' + error.message);
         }
@@ -3060,14 +3060,14 @@ footer {
         if (existingSpecial && String(existingSpecial.category || '').toLowerCase() === 'coupons') {
           const alreadyHasCoupon = await hasActiveCouponForRestaurant(currentRestaurant.id, id);
           if (alreadyHasCoupon) {
-            return showAlert('This restaurant already has a published coupon. Delete the existing coupon before publishing another one.', 'error');
+            return showAlert('This dispensary already has a published coupon. Delete the existing coupon before publishing another one.', 'error');
           }
         }
       }
       const { error } = await sb.from('specials').update({ is_active: newState }).eq('id', id);
       if (error) {
         if (isDuplicateActiveCouponError(error)) {
-          return showAlert('This restaurant already has a published coupon. Delete the existing coupon before publishing another one.', 'error');
+          return showAlert('This dispensary already has a published coupon. Delete the existing coupon before publishing another one.', 'error');
         }
         return showAlert(error.message, 'error');
       }
@@ -3218,8 +3218,8 @@ footer {
 
   
     
-      <div id="portal-sticky-save-bar" role="region" aria-label="Unsaved restaurant changes">
-        <span id="portal-sticky-save-status" class="sticky-save-status">Unsaved restaurant changes</span>
+      <div id="portal-sticky-save-bar" role="region" aria-label="Unsaved dispensary changes">
+        <span id="portal-sticky-save-status" class="sticky-save-status">Unsaved dispensary changes</span>
         <div class="sticky-save-actions">
           <button type="button" class="sticky-dismiss-btn" onclick="dismissPortalStickySave()">Dismiss</button>
           <button type="button" id="portal-sticky-save-btn" class="sticky-save-btn" onclick="triggerPortalProfileSave()">Save Changes</button>
@@ -3616,10 +3616,10 @@ function syncPortalSidebar(){}
 <!-- REQUEST TO ADD RESTAURANT MODAL -->
 <div id="addRestaurantModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.72);z-index:9999;align-items:center;justify-content:center;padding:1rem;">
   <div style="background:#fff;color:#0f172a;border-radius:12px;max-width:460px;width:100%;padding:1.5rem;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
-    <h3 style="margin:0 0 0.35rem;font-size:1.25rem;">Create a Restaurant</h3>
-    <p style="margin:0 0 1rem;font-size:0.86rem;color:#475569;">Submit the basics below. Once approved, this restaurant will automatically appear in your portal so you can add hours, amenities, and specials.</p>
+    <h3 style="margin:0 0 0.35rem;font-size:1.25rem;">Create a Dispensary</h3>
+    <p style="margin:0 0 1rem;font-size:0.86rem;color:#475569;">Submit the basics below. Once approved, this dispensary will automatically appear in your portal so you can add hours, amenities, and specials.</p>
     <form id="addRestaurantForm" style="display:flex;flex-direction:column;gap:0.65rem;">
-      <input type="text" id="reqName" placeholder="Restaurant Name" required style="padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
+      <input type="text" id="reqName" placeholder="Dispensary Name" required style="padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
       <input type="text" id="reqAddress" placeholder="Street Address" required style="padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
       <div style="display:flex;gap:0.6rem;">
         <input type="text" id="reqCity" placeholder="City" required style="flex:2;padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
@@ -3629,7 +3629,7 @@ function syncPortalSidebar(){}
       <input type="url" id="reqWebsite" placeholder="Website URL (optional)" style="padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
       <label style="display:flex;align-items:flex-start;gap:0.5rem;font-size:0.82rem;color:#334155;cursor:pointer;margin-top:0.2rem;">
         <input type="checkbox" id="reqAuthCheck" style="margin-top:0.2rem;flex-shrink:0;" />
-        <span>I confirm that I am authorized to manage this restaurant and take full responsibility for the accuracy, legality, and appropriateness of all listing details, specials, hours, and updates posted on LeafStir.</span>
+        <span>I confirm that I am authorized to manage this dispensary and take full responsibility for the accuracy, legality, and appropriateness of all listing details, specials, hours, and updates posted on LeafStir.</span>
       </label>
       <div id="reqFeedback" style="display:none;font-size:0.85rem;"></div>
       <div style="display:flex;justify-content:flex-end;gap:0.6rem;margin-top:0.5rem;">
@@ -3652,10 +3652,10 @@ function syncPortalSidebar(){}
   if (!modal || !form || !feedback) return;
 
   if (openClaimBtn) {
-    openClaimBtn.textContent = '+ Create Restaurant';
+    openClaimBtn.textContent = '+ Create Dispensary';
     const obs = new MutationObserver(() => {
-      if (openClaimBtn.textContent.trim() === '+ Request to Add Restaurant') {
-        openClaimBtn.textContent = '+ Create Restaurant';
+      if (openClaimBtn.textContent.trim() === '+ Request to Add Dispensary') {
+        openClaimBtn.textContent = '+ Create Dispensary';
       }
     });
     obs.observe(openClaimBtn, { childList: true, characterData: true, subtree: true });
@@ -3730,7 +3730,7 @@ function syncPortalSidebar(){}
     if (restErr || !created) {
       fb.style.display = 'block';
       fb.style.color = '#dc2626';
-      fb.textContent = restErr?.message || 'Unable to create restaurant.';
+      fb.textContent = restErr?.message || 'Unable to create dispensary.';
       btn.disabled = false;
       btn.textContent = 'Submit for Approval';
       return;
@@ -3788,7 +3788,7 @@ function syncPortalSidebar(){}
       sessionStorage.setItem('leafstir_pending_claim', '1');
       await renderDashboard();
     }
-    showAlert('Claim submitted! Your restaurant is awaiting admin approval.', 'success');
+    showAlert('Claim submitted! Your dispensary is awaiting admin approval.', 'success');
   });
 })();
 </script>
@@ -3812,7 +3812,7 @@ function syncPortalSidebar(){}
     return Array.from(document.querySelectorAll('button')).find((b) => {
       if (b.id === 'openAddRestaurantBtn' || b.id === 'submitAddRestaurantBtn') return false;
       const t = (b.textContent || '').trim().toLowerCase();
-      return t.includes('claim selected restaurant') || t.includes('select a restaurant to continue');
+      return t.includes('claim selected dispensary') || t.includes('select a dispensary to continue');
     }) || null;
   };
 
@@ -3822,7 +3822,7 @@ function syncPortalSidebar(){}
     const marked = document.querySelector('[aria-checked="true"], [aria-selected="true"], [data-selected="true"], .selected');
     if (marked && !marked.closest('#addRestaurantModal')) return marked;
     const claimBtn = getClaimSubmitBtn();
-    if (claimBtn && (claimBtn.textContent || '').toLowerCase().includes('claim selected restaurant')) {
+    if (claimBtn && (claimBtn.textContent || '').toLowerCase().includes('claim selected dispensary')) {
       return claimBtn;
     }
     return null;
@@ -3867,25 +3867,25 @@ function syncPortalSidebar(){}
     const checked = Boolean(chk && chk.checked);
     if (!checked) {
       mode = null;
-      setBtn(claimBtn, false, hasRow ? 'Claim Selected Restaurant' : 'Select a Restaurant to Continue');
+      setBtn(claimBtn, false, hasRow ? 'Claim Selected Dispensary' : 'Select a Dispensary to Continue');
       setBtn(createBtn, false);
       return;
     }
 
     if (mode === 'create') {
       setBtn(createBtn, true);
-      setBtn(claimBtn, false, hasRow ? 'Claim Selected Restaurant' : 'Select a Restaurant to Continue');
+      setBtn(claimBtn, false, hasRow ? 'Claim Selected Dispensary' : 'Select a Dispensary to Continue');
       return;
     }
 
     if (hasRow) {
       mode = 'claim';
-      setBtn(claimBtn, true, 'Claim Selected Restaurant');
+      setBtn(claimBtn, true, 'Claim Selected Dispensary');
       setBtn(createBtn, false);
     } else {
       mode = 'create';
       setBtn(createBtn, true);
-      setBtn(claimBtn, false, 'Select a Restaurant to Continue');
+      setBtn(claimBtn, false, 'Select a Dispensary to Continue');
     }
   };
 
@@ -3953,7 +3953,7 @@ function syncPortalSidebar(){}
     return Array.from(document.querySelectorAll('button')).find((b) => {
       if (b.id === 'openAddRestaurantBtn' || b.id === 'submitAddRestaurantBtn' || b.id === 'clearRestaurantSelectionBtn') return false;
       const t = (b.textContent || '').trim().toLowerCase();
-      return t.includes('claim selected restaurant') || t.includes('select a restaurant to continue');
+      return t.includes('claim selected dispensary') || t.includes('select a dispensary to continue');
     }) || null;
   };
 
@@ -4015,7 +4015,7 @@ function syncPortalSidebar(){}
       claimBtn.setAttribute('aria-disabled', String(!canClaim));
       claimBtn.style.opacity = canClaim ? '1' : '0.45';
       claimBtn.style.cursor = canClaim ? 'pointer' : 'not-allowed';
-      claimBtn.textContent = radio ? 'Claim Selected Restaurant' : 'Select a Restaurant to Continue';
+      claimBtn.textContent = radio ? 'Claim Selected Dispensary' : 'Select a Dispensary to Continue';
     }
     if (createBtn) {
       const canCreate = Boolean(!radio && checked);

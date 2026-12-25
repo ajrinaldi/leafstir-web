@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FareStir — Local Restaurant Specials & Merchant Portal</title>
+  <title>LeafStir — Local Restaurant Specials & Merchant Portal</title>
   <style>
     :root {
       --primary: #182b49;
@@ -100,7 +100,7 @@
 
   <header style="background:#182b49;padding:0.75rem 1.25rem;border-bottom:2px solid #e69d35;">
     <a href="index.html" style="display:inline-flex;align-items:center;gap:0.7rem;text-decoration:none;color:inherit;line-height:1;">
-      <img src="farestir-icon.png?v=1" alt="FareStir" style="height:54px;width:54px;border-radius:10px;object-fit:cover;display:block;" />
+      <img src="leafstir-icon.png?v=1" alt="LeafStir" style="height:54px;width:54px;border-radius:10px;object-fit:cover;display:block;" />
       <span style="font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;line-height:1;display:inline-flex;align-items:center;transform:translateY(5px);">
         <span style="color:#e69d35;">Fare</span><span style="color:#d8572a;">Stir</span><sup style="font-size:0.55em;color:#ffffff;margin-left:1px;font-weight:700;">™</sup>
       </span>
@@ -115,11 +115,11 @@
       </div>
       <h1 id="page-heading">Daily Specials, Made Local</h1>
       <p id="page-desc">
-        Diners discover live daily deals on the <strong>FareStir</strong> iOS app. Restaurant owners and managers can sign in to our Merchant Portal to claim their listing, publish daily specials, and update their Menu, Specials, Reservation, and Website links.
+        Diners discover live daily deals on the <strong>LeafStir</strong> iOS app. Restaurant owners and managers can sign in to our Merchant Portal to claim their listing, publish daily specials, and update their Menu, Specials, Reservation, and Website links.
       </p>
       <a id="open-portal-btn" href="portal.html" class="btn">Open Restaurant Merchant Portal</a>
       <p class="sub-note">
-        Need assistance? Contact <a href="mailto:information@farestir.com" style="color: #e69d35; font-weight: 600;">information@farestir.com</a>
+        Need assistance? Contact <a href="mailto:information@leafstir.com" style="color: #e69d35; font-weight: 600;">information@leafstir.com</a>
       </p>
     </div>
   </div>
@@ -133,7 +133,7 @@
       document.getElementById('verified-banner').style.display = 'block';
       document.getElementById('page-heading').textContent = 'Email Verified!';
       document.getElementById('page-desc').innerHTML =
-        'Your restaurant owner account is confirmed. Continue to the <strong>FareStir Merchant Portal</strong> to claim your restaurant and publish daily specials.';
+        'Your restaurant owner account is confirmed. Continue to the <strong>LeafStir Merchant Portal</strong> to claim your restaurant and publish daily specials.';
       const portalBtn = document.getElementById('open-portal-btn');
       if (portalBtn && (hash || window.location.search)) {
         portalBtn.href = 'portal.html' + window.location.search + hash;

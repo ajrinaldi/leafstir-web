@@ -1954,6 +1954,7 @@ footer {
         .from('restaurants')
         .select('id, name, address, city, state, license_number')
         .is('owner_id', null)
+        .eq('license_status', 'Active')
         .order('name');
 
       if (error) return showAlert(error.message, 'error');

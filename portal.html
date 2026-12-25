@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FareStir Merchant Portal</title>
-  <link rel="icon" type="image/png" href="farestir-icon.png?v=1" />
+  <title>LeafStir Merchant Portal</title>
+  <link rel="icon" type="image/png" href="leafstir-icon.png?v=1" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <style>
@@ -708,7 +708,7 @@ footer {
 
   </style>
 
-<style id="farestir-modal-layout-fix">
+<style id="leafstir-modal-layout-fix">
   #addRestaurantModal {
     box-sizing: border-box !important;
   }
@@ -758,10 +758,10 @@ footer {
   <header>
     <h1 style="margin:0;display:flex;align-items:center;line-height:1;"><a href="index.html"
         style="display:inline-flex;align-items:center;gap:0.75rem;text-decoration:none;color:inherit;line-height:1;"><img
-          src="farestir-icon.png?v=1" alt="FareStir"
+          src="leafstir-icon.png?v=1" alt="LeafStir"
           style="height:66px;width:66px;border-radius:12px;object-fit:cover;display:block;" /><span
           style="font-size:1.65rem;font-weight:800;letter-spacing:-0.02em;line-height:1;display:inline-flex;align-items:center;gap:0.55rem;transform:translateY(6px);"><span><span
-              style="color:#e69d35;">Fare</span><span style="color:#d8572a;">Stir</span><sup style="font-size:0.55em;color:#ffffff;margin-left:1px;font-weight:700;">™</sup></span><span
+              style="color:#e69d35;">Leaf</span><span style="color:#d8572a;">Stir</span><sup style="font-size:0.55em;color:#ffffff;margin-left:1px;font-weight:700;">™</sup></span><span
             style="color:#e69d35;font-weight:400;opacity:0.65;">|</span><span><span
               style="color:#e69d35;">Merchant</span> <span style="color:#d8572a;">Portal</span></span></span></a></h1>
     <div id="nav-actions" class="hidden">
@@ -1102,7 +1102,7 @@ footer {
     <div id="reset-password-section" class="card hidden"
       style="max-width: 440px; margin: 3rem auto; padding: 2rem 1.75rem; background: linear-gradient(145deg, #182b49 0%, #101e36 100%); color: #ffffff; border: 2px solid #e69d35; box-shadow: 0 14px 30px rgba(24, 43, 73, 0.28);">
       <h2 style="color: #ffffff; margin-bottom: 0.4rem;">Set New Password</h2>
-      <p style="color: #e2e8f0; font-size: 0.9rem; margin-bottom: 1.25rem;">Enter a new password for your FareStir
+      <p style="color: #e2e8f0; font-size: 0.9rem; margin-bottom: 1.25rem;">Enter a new password for your LeafStir
         Merchant Portal account.</p>
       <form onsubmit="event.preventDefault(); completePasswordReset();">
         <label for="recovery-password" style="color: #f8fafc;">New Password (min 6 characters)</label>
@@ -1148,7 +1148,7 @@ footer {
         </p>
         <p style="color: var(--muted); font-size: 0.9rem; line-height: 1.5;">
           Once approved, simply refresh this page to access your restaurant workspace and publish daily specials. Need
-          assistance? Email <a href="mailto:information@farestir.com">information@farestir.com</a>.
+          assistance? Email <a href="mailto:information@leafstir.com">information@leafstir.com</a>.
         </p>
       </div>
 
@@ -1172,7 +1172,7 @@ footer {
 
         <label class="claim-acknowledgment" style="display:flex; gap:10px; align-items:flex-start; margin:0.75rem 0 0.85rem; font-size:0.88rem; line-height:1.45; cursor:pointer;">
           <input type="checkbox" id="claimTermsCheckbox" required style="width:auto; margin:0.2rem 0 0 0; flex:0 0 auto;" />
-          <span>I confirm that I am authorized to manage this restaurant and take full responsibility for reviewing and correcting all listing content—including any pre-seeded details—as well as the accuracy, legality, and appropriateness of all specials, hours, and updates posted on FareStir.</span>
+          <span>I confirm that I am authorized to manage this restaurant and take full responsibility for reviewing and correcting all listing content—including any pre-seeded details—as well as the accuracy, legality, and appropriateness of all specials, hours, and updates posted on LeafStir.</span>
         </label>
 
         <button id="checkout-btn" onclick="startCheckout()" disabled style="padding:0.65rem 1rem;">Select a Restaurant
@@ -1191,7 +1191,7 @@ footer {
         <div id="pending-review-banner" class="status warning hidden">
           <strong>Pending Domain Verification:</strong> Your signup email domain did not match this restaurant's website
           domain. You can edit your profile and draft/publish specials right now, and our team will verify your
-          affiliation shortly so your specials go live in the FareStir iOS app.
+          affiliation shortly so your specials go live in the LeafStir iOS app.
         </div>
 
         <!-- DINER CLICKS & ENGAGEMENT ANALYTICS -->
@@ -1420,7 +1420,7 @@ footer {
               <button type="button" class="owner-id-chip" data-value="Locally Owned" aria-pressed="false" onclick="toggleOwnerIdentityChip(this)" style="display:inline-flex; align-items:center; width:auto; padding:0.4rem 0.75rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#1e293b; font-size:0.85rem; font-weight:500; cursor:pointer; line-height:1.2;">Locally Owned</button>
             </div>
             <small style="display:block; color:var(--muted); margin-top:0.3rem;">
-              Only shown on your claimed FareStir card if one or more options are selected.
+              Only shown on your claimed LeafStir card if one or more options are selected.
             </small>
           </div>
           <button id="save-restaurant-btn" onclick="updateRestaurant()">Save Restaurant Details</button>
@@ -1529,8 +1529,8 @@ footer {
 
 
   <script>
-    const SUPABASE_URL = 'https://hopxznymhvoefmptphto.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_wZYX1wEwsE4jMWcXczzceA_f77kz9cp';
+    const SUPABASE_URL = 'https://tkhysmbacpkpqbdacgbd.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_OTDIT4MVwYcJyZNkGimcJQ_JGApAUk8';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     // Toggle to true when ready to re-enable Stripe Checkout subscriptions
@@ -1889,8 +1889,8 @@ footer {
       const owned = ownedList?.[0] || null;
 
       if (owned) {
-        if (sessionStorage.getItem('farestir_pending_claim') === '1') {
-          sessionStorage.removeItem('farestir_pending_claim');
+        if (sessionStorage.getItem('leafstir_pending_claim') === '1') {
+          sessionStorage.removeItem('leafstir_pending_claim');
           await sb.auth.signOut({ scope: 'local' });
           currentUser = null;
           currentRestaurant = null;
@@ -1921,7 +1921,7 @@ footer {
 
         if (existingReq) {
           if (existingReq.status === 'pending') {
-            sessionStorage.setItem('farestir_pending_claim', '1');
+            sessionStorage.setItem('leafstir_pending_claim', '1');
             startPendingApprovalWatcher();
           }
           document.getElementById('claim-card').classList.add('hidden');
@@ -1937,7 +1937,7 @@ footer {
               badge.style.color = '#991b1b';
             }
             const paragraphs = card.querySelectorAll('p');
-            paragraphs[0].innerHTML = `Your verification request for <strong>${existingReq.restaurants?.name || 'this restaurant'}</strong> was declined. This account is not eligible to submit additional restaurant claims. If you believe this is an error, contact <a href="mailto:information@farestir.com">information@farestir.com</a>.`;
+            paragraphs[0].innerHTML = `Your verification request for <strong>${existingReq.restaurants?.name || 'this restaurant'}</strong> was declined. This account is not eligible to submit additional restaurant claims. If you believe this is an error, contact <a href="mailto:information@leafstir.com">information@leafstir.com</a>.`;
             if (paragraphs[1]) paragraphs[1].classList.add('hidden');
           }
           card.classList.remove('hidden');
@@ -2366,12 +2366,12 @@ footer {
       }
 
       if (/\.(xxx|porn|adult|sex)$/i.test(host)) {
-        throw new Error(`${label}: This domain extension is not permitted on FareStir.`);
+        throw new Error(`${label}: This domain extension is not permitted on LeafStir.`);
       }
 
       for (const blocked of BLOCKED_DOMAINS) {
         if (host === blocked || host.endsWith('.' + blocked)) {
-          throw new Error(`${label}: This website domain is not permitted on FareStir.`);
+          throw new Error(`${label}: This website domain is not permitted on LeafStir.`);
         }
       }
 
@@ -2893,7 +2893,7 @@ footer {
               : 'Special saved & photo submitted for review! The photo will appear once approved by an admin.')
           : (isPendingVerification
               ? 'Special saved! It will go live in the app as soon as your verification is approved.'
-              : 'Special published to FareStir!'),
+              : 'Special published to LeafStir!'),
         false
       );
       const dailyDayChip = document.querySelector('#sp-days-chips .sp-day-chip[data-value="Daily"]');
@@ -3148,7 +3148,7 @@ footer {
     function startPendingApprovalWatcher() {
       if (pendingPollTimer) return;
       pendingPollTimer = setInterval(async () => {
-        if (sessionStorage.getItem('farestir_pending_claim') !== '1' || !currentUser) {
+        if (sessionStorage.getItem('leafstir_pending_claim') !== '1' || !currentUser) {
           clearInterval(pendingPollTimer);
           pendingPollTimer = null;
           return;
@@ -3167,7 +3167,7 @@ footer {
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && sessionStorage.getItem('farestir_pending_claim') === '1' && currentUser) {
+      if (document.visibilityState === 'visible' && sessionStorage.getItem('leafstir_pending_claim') === '1' && currentUser) {
         renderDashboard();
       }
     });
@@ -3197,7 +3197,7 @@ footer {
       style="background:linear-gradient(145deg, #182b49 0%, #101e36 100%); color:#ffffff; border:2px solid #e69d35; border-radius:12px; max-width:440px; width:100%; padding:1.75rem; box-shadow:0 20px 35px rgba(0,0,0,0.35);">
       <h3 style="margin:0 0 0.5rem; color:#ffffff;">Terms of Use & Privacy Policy</h3>
       <p style="color:#e2e8f0; font-size:0.9rem; line-height:1.5; margin:0 0 1rem;">
-        Before creating your FareStir Merchant account, please review and accept our
+        Before creating your LeafStir Merchant account, please review and accept our
         <a href="terms.html" target="_blank" style="color:#e69d35;">Terms of Use</a> and
         <a href="privacy.html" target="_blank" style="color:#e69d35;">Privacy Policy</a>.
       </p>
@@ -3389,7 +3389,7 @@ function syncPortalSidebar(){}
 </script>
 
 
-<style id="farestir-remove-sidebar-nav-end">
+<style id="leafstir-remove-sidebar-nav-end">
   html body #portal-sidebar,
   html body #portal-sidebar.portal-sidebar,
   html body #portal-sidebar.portal-sidebar.collapsed,
@@ -3485,7 +3485,7 @@ function syncPortalSidebar(){}
     box-sizing: border-box !important;
   }
 </style>
-<script id="farestir-constrain-auth-card">
+<script id="leafstir-constrain-auth-card">
 (() => {
   const fitAuth = () => {
     const title = document.getElementById('auth-title');
@@ -3629,7 +3629,7 @@ function syncPortalSidebar(){}
       <input type="url" id="reqWebsite" placeholder="Website URL (optional)" style="padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.92rem;" />
       <label style="display:flex;align-items:flex-start;gap:0.5rem;font-size:0.82rem;color:#334155;cursor:pointer;margin-top:0.2rem;">
         <input type="checkbox" id="reqAuthCheck" style="margin-top:0.2rem;flex-shrink:0;" />
-        <span>I confirm that I am authorized to manage this restaurant and take full responsibility for the accuracy, legality, and appropriateness of all listing details, specials, hours, and updates posted on FareStir.</span>
+        <span>I confirm that I am authorized to manage this restaurant and take full responsibility for the accuracy, legality, and appropriateness of all listing details, specials, hours, and updates posted on LeafStir.</span>
       </label>
       <div id="reqFeedback" style="display:none;font-size:0.85rem;"></div>
       <div style="display:flex;justify-content:flex-end;gap:0.6rem;margin-top:0.5rem;">
@@ -3785,7 +3785,7 @@ function syncPortalSidebar(){}
     modal.style.display = 'none';
 
     if (user && typeof renderDashboard === 'function') {
-      sessionStorage.setItem('farestir_pending_claim', '1');
+      sessionStorage.setItem('leafstir_pending_claim', '1');
       await renderDashboard();
     }
     showAlert('Claim submitted! Your restaurant is awaiting admin approval.', 'success');
@@ -3935,8 +3935,8 @@ function syncPortalSidebar(){}
 </script>
 <script>
 (() => {
-  if (window.__farestirDeselectV3) return;
-  window.__farestirDeselectV3 = true;
+  if (window.__leafstirDeselectV3) return;
+  window.__leafstirDeselectV3 = true;
 
   const getCreateBtn = () => document.getElementById('openAddRestaurantBtn');
 

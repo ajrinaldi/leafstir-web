@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>FareStir — Admin Console</title>
+  <title>LeafStir — Admin Console</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#f97316; --green:#16a34a; --red:#ef4444; }
@@ -39,7 +39,7 @@
 </head>
 <body>
 <div id="loginView" class="login-box">
-  <h2 style="margin-top:0;">FareStir Admin Console</h2>
+  <h2 style="margin-top:0;">LeafStir Admin Console</h2>
   <p style="color:var(--muted);font-size:.9rem;">Restricted operator access only.</p>
   <form id="loginForm">
     <label>Admin Email</label><input type="email" id="email" required />
@@ -51,7 +51,7 @@
 </div>
 <div id="appView" class="hidden">
   <header>
-    <div><strong>FareStir</strong><span class="badge">ADMIN ONLY</span></div>
+    <div><strong>LeafStir</strong><span class="badge">ADMIN ONLY</span></div>
     <div style="display:flex;align-items:center;gap:12px;">
       <span id="adminUserLabel" style="color:var(--muted);font-size:.85rem;"></span>
       <button class="secondary" onclick="loadAllData()">Refresh</button>
@@ -84,11 +84,11 @@
 </div>
 <script>
   const CONFIG = {
-    SUPABASE_URL: "https://hopxznymhvoefmptphto.supabase.co",
-    SUPABASE_ANON_KEY: "sb_publishable_wZYX1wEwsE4jMWcXczzceA_f77kz9cp",
+    SUPABASE_URL: "https://tkhysmbacpkpqbdacgbd.supabase.co",
+    SUPABASE_ANON_KEY: "sb_publishable_OTDIT4MVwYcJyZNkGimcJQ_JGApAUk8",
     ADMIN_EMAIL: "trinaldi2354@gmail.com"
   };
-  const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { storageKey: "farestir-admin-auth", persistSession: true } });
+  const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { storageKey: "leafstir-admin-auth", persistSession: true } });
   let captchaToken = "";
   function onTurnstileSuccess(token) { captchaToken = token; }
   let currentTab = "restaurants", store = { restaurants: [], specials: [], photos: [], claims: [], users: [] };

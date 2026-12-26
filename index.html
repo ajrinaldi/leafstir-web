@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LeafStir — Local Restaurant Specials & Merchant Portal</title>
+  <title>LeafStir — Local Dispensary Specials & Merchant Portal</title>
   <style>
     :root {
       --primary: #182b49;
@@ -115,9 +115,9 @@
       </div>
       <h1 id="page-heading">Daily Specials, Made Local</h1>
       <p id="page-desc">
-        Diners discover live daily deals on the <strong>LeafStir</strong> iOS app. Restaurant owners and managers can sign in to our Merchant Portal to claim their listing, publish daily specials, and update their Menu, Specials, Reservation, and Website links.
+        Shoppers discover live daily deals on the <strong>LeafStir</strong> iOS app. Dispensary owners and managers can sign in to our Merchant Portal to claim their listing, publish daily specials, and update their Menu, Specials, and Website links.
       </p>
-      <a id="open-portal-btn" href="portal.html" class="btn">Open Restaurant Merchant Portal</a>
+      <a id="open-portal-btn" href="portal.html" class="btn">Open Dispensary Merchant Portal</a>
       <p class="sub-note">
         Need assistance? Contact <a href="mailto:information@leafstir.com" style="color: #e69d35; font-weight: 600;">information@leafstir.com</a>
       </p>
@@ -133,7 +133,7 @@
       document.getElementById('verified-banner').style.display = 'block';
       document.getElementById('page-heading').textContent = 'Email Verified!';
       document.getElementById('page-desc').innerHTML =
-        'Your restaurant owner account is confirmed. Continue to the <strong>LeafStir Merchant Portal</strong> to claim your restaurant and publish daily specials.';
+        'Your dispensary owner account is confirmed. Continue to the <strong>LeafStir Merchant Portal</strong> to claim your dispensary and publish daily deals.';
       const portalBtn = document.getElementById('open-portal-btn');
       if (portalBtn && (hash || window.location.search)) {
         portalBtn.href = 'portal.html' + window.location.search + hash;
